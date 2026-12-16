@@ -185,17 +185,17 @@ export function WhatIfSimulator({ customerId, rfm }: WhatIfSimulatorProps) {
   const clvDiff = result?.deltas.predicted_clv_diff ?? 0;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-[24px] border border-[#ECEAE4] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F3EEFF] text-[#7C3AED]">
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-lg font-bold tracking-tight text-[#141414]">
               Interactive What-If Retention Simulator
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#787774]">
               Adjust behavioral levers to simulate live Random Forest churn and
               XGBoost CLV impacts.
             </p>
@@ -204,31 +204,31 @@ export function WhatIfSimulator({ customerId, rfm }: WhatIfSimulatorProps) {
         <button
           type="button"
           onClick={handleReset}
-          className="inline-flex items-center gap-1.5 self-start rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#E5E3DC] bg-white px-4 py-2 text-xs font-medium text-[#141414] transition hover:bg-[#FAF9F6]"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           Reset to Actual
         </button>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Sliders */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
           {controls.map((ctrl) => (
             <div
               key={ctrl.key}
-              className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5"
+              className="rounded-2xl border border-[#ECEAE4] bg-[#FAF9F6] p-4"
             >
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor={`sim-${ctrl.key}`}
-                  className="text-xs font-medium text-slate-700"
+                  className="text-xs font-medium text-[#141414]"
                 >
                   {ctrl.label}
                 </label>
                 <div className="flex items-center gap-1">
                   {ctrl.unit === "£" && (
-                    <span className="text-xs text-slate-500">£</span>
+                    <span className="text-xs font-medium text-[#787774]">£</span>
                   )}
                   <input
                     id={`sim-${ctrl.key}`}
@@ -240,7 +240,7 @@ export function WhatIfSimulator({ customerId, rfm }: WhatIfSimulatorProps) {
                     onChange={(e) =>
                       handleChange(ctrl.key, Number(e.target.value), ctrl.isInt)
                     }
-                    className="w-24 rounded-md border border-slate-300 bg-white px-2 py-1 text-right text-xs font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-24 rounded-xl border border-[#E5E3DC] bg-white px-2.5 py-1 text-right text-xs font-semibold text-[#141414] tabular-nums focus:border-[#141414] focus:outline-none focus:ring-1 focus:ring-[#141414]"
                   />
                 </div>
               </div>
@@ -254,9 +254,9 @@ export function WhatIfSimulator({ customerId, rfm }: WhatIfSimulatorProps) {
                 onChange={(e) =>
                   handleChange(ctrl.key, Number(e.target.value), ctrl.isInt)
                 }
-                className="mt-2.5 w-full accent-indigo-600 cursor-pointer"
+                className="mt-3 w-full cursor-pointer accent-[#141414]"
               />
-              <div className="mt-1 flex justify-between text-[10px] text-slate-400 tabular-nums">
+              <div className="mt-1 flex justify-between text-[10px] text-[#8C8B85] tabular-nums">
                 <span>{ctrl.min}</span>
                 <span>{ctrl.max}</span>
               </div>
@@ -264,42 +264,42 @@ export function WhatIfSimulator({ customerId, rfm }: WhatIfSimulatorProps) {
           ))}
         </div>
 
-        {/* Before vs After panel */}
-        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-4 lg:col-span-5">
+        {/* Before vs After panel — Dark Obsidian Spotlight */}
+        <div className="flex flex-col justify-between rounded-[24px] bg-[#121212] p-5 text-white shadow-[0_8px_28px_rgba(0,0,0,0.12)] lg:col-span-5">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#8E8E93]">
                 Before vs. After Simulation
               </span>
               {loading && (
-                <span className="text-xs font-medium text-indigo-600">
+                <span className="rounded-full bg-[#1E1E1E] px-2.5 py-0.5 text-[11px] font-medium text-[#4ADE80]">
                   Scoring…
                 </span>
               )}
             </div>
 
             {error && (
-              <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+              <div className="mt-3 rounded-2xl border border-[#7F1D1D] bg-[#2D1616] p-3 text-xs text-[#FCA5A5]">
                 {error}
               </div>
             )}
 
             {result ? (
-              <div className="mt-4 space-y-4">
+              <div className="mt-4 space-y-3.5">
                 {/* Segment Transition */}
-                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
-                  <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                <div className="rounded-2xl border border-[#262626] bg-[#1B1B1B] p-4">
+                  <div className="text-[11px] font-medium uppercase tracking-wide text-[#8E8E93]">
                     Quadrant Segment
                   </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
                     <SegmentBadge segment={result.original.segment} />
                     <ArrowRight
-                      className="h-4 w-4 text-slate-400"
+                      className="h-4 w-4 text-[#8E8E93]"
                       aria-hidden="true"
                     />
                     <SegmentBadge segment={result.simulated.segment} />
                     {result.deltas.segment_changed && (
-                      <span className="ml-auto rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                      <span className="ml-auto rounded-full border border-[#3F3F46] bg-[#262626] px-2.5 py-0.5 text-[11px] font-semibold text-white">
                         Segment Shifted
                       </span>
                     )}
@@ -307,85 +307,85 @@ export function WhatIfSimulator({ customerId, rfm }: WhatIfSimulatorProps) {
                 </div>
 
                 {/* Churn Probability */}
-                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-500">
+                <div className="rounded-2xl border border-[#262626] bg-[#1B1B1B] p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-[#8E8E93]">
                       90-Day Churn Probability
                     </span>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
                         churnDiff < 0
-                          ? "bg-emerald-50 text-emerald-700"
+                          ? "bg-[#163022] text-[#4ADE80]"
                           : churnDiff > 0
-                          ? "bg-red-50 text-red-700"
-                          : "bg-slate-100 text-slate-600"
+                          ? "bg-[#331B1B] text-[#F87171]"
+                          : "bg-[#262626] text-[#A1A1AA]"
                       }`}
                     >
                       {churnDiff > 0 ? "+" : ""}
                       {(churnDiff * 100).toFixed(1)} pts
                     </span>
                   </div>
-                  <div className="mt-2 flex items-baseline gap-2.5 tabular-nums">
-                    <span className="text-sm text-slate-500 line-through">
+                  <div className="mt-2.5 flex items-baseline gap-2.5 tabular-nums">
+                    <span className="text-sm text-[#8E8E93] line-through">
                       {formatPercent(result.original.churn_probability)}
                     </span>
                     <ArrowRight
-                      className="h-3.5 w-3.5 text-slate-400"
+                      className="h-3.5 w-3.5 text-[#8E8E93]"
                       aria-hidden="true"
                     />
-                    <span className="text-xl font-bold text-slate-900">
+                    <span className="text-xl font-bold tracking-tight text-white">
                       {formatPercent(result.simulated.churn_probability)}
                     </span>
                   </div>
                 </div>
 
                 {/* Predicted CLV */}
-                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-500">
+                <div className="rounded-2xl border border-[#262626] bg-[#1B1B1B] p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-[#8E8E93]">
                       Predicted 90-Day CLV
                     </span>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
                         clvDiff > 0
-                          ? "bg-emerald-50 text-emerald-700"
+                          ? "bg-[#163022] text-[#4ADE80]"
                           : clvDiff < 0
-                          ? "bg-red-50 text-red-700"
-                          : "bg-slate-100 text-slate-600"
+                          ? "bg-[#331B1B] text-[#F87171]"
+                          : "bg-[#262626] text-[#A1A1AA]"
                       }`}
                     >
                       {clvDiff > 0 ? "+" : ""}
                       {formatGBP(clvDiff)}
                     </span>
                   </div>
-                  <div className="mt-2 flex items-baseline gap-2.5 tabular-nums">
-                    <span className="text-sm text-slate-500 line-through">
+                  <div className="mt-2.5 flex items-baseline gap-2.5 tabular-nums">
+                    <span className="text-sm text-[#8E8E93] line-through">
                       {formatGBP(result.original.predicted_clv)}
                     </span>
                     <ArrowRight
-                      className="h-3.5 w-3.5 text-slate-400"
+                      className="h-3.5 w-3.5 text-[#8E8E93]"
                       aria-hidden="true"
                     />
-                    <span className="text-xl font-bold text-slate-900">
+                    <span className="text-xl font-bold tracking-tight text-white">
                       {formatGBP(result.simulated.predicted_clv)}
                     </span>
                   </div>
                 </div>
 
                 {/* Revenue at Risk */}
-                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
-                  <div className="text-xs font-medium text-slate-500">
+                <div className="rounded-2xl border border-[#262626] bg-[#1B1B1B] p-4">
+                  <div className="text-xs font-medium text-[#8E8E93]">
                     Weighted Revenue at Risk
                   </div>
-                  <div className="mt-1.5 flex items-baseline gap-2.5 tabular-nums">
-                    <span className="text-sm text-slate-500">
+                  <div className="mt-2 flex items-baseline gap-2.5 tabular-nums">
+                    <span className="text-sm text-[#8E8E93]">
                       {formatGBP(result.original.revenue_at_risk)}
                     </span>
                     <ArrowRight
-                      className="h-3.5 w-3.5 text-slate-400"
+                      className="h-3.5 w-3.5 text-[#8E8E93]"
                       aria-hidden="true"
                     />
-                    <span className="text-lg font-semibold text-slate-900">
+                    <span className="text-lg font-bold tracking-tight text-white">
                       {formatGBP(result.simulated.revenue_at_risk)}
                     </span>
                   </div>
@@ -393,9 +393,10 @@ export function WhatIfSimulator({ customerId, rfm }: WhatIfSimulatorProps) {
               </div>
             ) : (
               <div className="mt-4 space-y-3 animate-pulse">
-                <div className="h-16 rounded-lg bg-slate-200" />
-                <div className="h-20 rounded-lg bg-slate-200" />
-                <div className="h-20 rounded-lg bg-slate-200" />
+                <div className="h-16 rounded-2xl bg-[#1E1E1E]" />
+                <div className="h-20 rounded-2xl bg-[#1E1E1E]" />
+                <div className="h-20 rounded-2xl bg-[#1E1E1E]" />
+                <div className="h-16 rounded-2xl bg-[#1E1E1E]" />
               </div>
             )}
           </div>

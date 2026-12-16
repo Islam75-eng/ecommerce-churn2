@@ -49,28 +49,28 @@ function ScatterTooltip({
   }
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-3 text-xs shadow-lg">
+    <div className="rounded-2xl border border-[#262626] bg-[#141414] p-3.5 text-xs text-white shadow-xl">
       <div className="flex items-center justify-between gap-3">
-        <span className="font-semibold text-slate-900">
+        <span className="font-semibold text-white">
           Customer #{pt.customer_id}
         </span>
         <SegmentBadge segment={pt.segment} />
       </div>
-      <div className="mt-2 space-y-1 text-slate-600 tabular-nums">
+      <div className="mt-2.5 space-y-1 text-[#A1A1AA] tabular-nums">
         <div className="flex justify-between gap-4">
           <span>Churn Probability:</span>
-          <span className="font-medium text-slate-900">
+          <span className="font-semibold text-white">
             {pt.churnPct.toFixed(1)}%
           </span>
         </div>
         <div className="flex justify-between gap-4">
           <span>Predicted 90d CLV:</span>
-          <span className="font-medium text-slate-900">
+          <span className="font-semibold text-white">
             {formatGBP(pt.predicted_clv)}
           </span>
         </div>
       </div>
-      <div className="mt-2 border-t border-slate-100 pt-1.5 text-[11px] text-indigo-600">
+      <div className="mt-2 border-t border-[#262626] pt-1.5 text-[11px] font-medium text-[#4ADE80]">
         Click dot to open Customer 360°
       </div>
     </div>
@@ -129,13 +129,13 @@ export function RiskValueScatter({ data, clvThreshold }: RiskValueScatterProps) 
     : Math.max(clvThreshold * 1.4, Math.ceil(maxClv * 1.08));
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-[24px] border border-[#ECEAE4] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-lg font-bold tracking-tight text-[#141414]">
             Risk vs. Value Action Matrix
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[#787774]">
             Stratified sample of {data.length} customers plotted by Churn
             Probability (50% cutoff) and Predicted 90d CLV (
             {formatGBP(clvThreshold)} cutoff).
@@ -143,21 +143,21 @@ export function RiskValueScatter({ data, clvThreshold }: RiskValueScatterProps) 
         </div>
 
         {needsZoomDefault && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {useZoom && hiddenOutliers > 0 && (
-              <span className="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600">
+              <span className="rounded-full bg-[#F4F3EF] px-3 py-1 text-[11px] font-medium text-[#787774]">
                 {hiddenOutliers} outlier{hiddenOutliers === 1 ? "" : "s"} &gt;{" "}
                 {formatGBPCompact(p99Clv)} hidden
               </span>
             )}
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+            <div className="inline-flex rounded-full border border-[#E5E3DC] bg-[#F4F3EF] p-1 text-xs">
               <button
                 type="button"
                 onClick={() => setFullScale(false)}
-                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                className={`rounded-full px-3.5 py-1 font-medium transition-colors ${
                   !fullScale
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-[#141414] text-white"
+                    : "text-[#787774] hover:text-[#141414]"
                 }`}
               >
                 Zoom (≤P99)
@@ -165,10 +165,10 @@ export function RiskValueScatter({ data, clvThreshold }: RiskValueScatterProps) 
               <button
                 type="button"
                 onClick={() => setFullScale(true)}
-                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                className={`rounded-full px-3.5 py-1 font-medium transition-colors ${
                   fullScale
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-[#141414] text-white"
+                    : "text-[#787774] hover:text-[#141414]"
                 }`}
               >
                 Full Scale
@@ -179,39 +179,41 @@ export function RiskValueScatter({ data, clvThreshold }: RiskValueScatterProps) 
       </div>
 
       {/* Legend */}
-      <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-600">
+      <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[#787774]">
         {SEGMENTS.map((seg) => (
           <div key={seg} className="flex items-center gap-1.5">
             <span
               className="h-2.5 w-2.5 rounded-full"
               style={{ backgroundColor: SEGMENT_META[seg].color }}
             />
-            <span>{seg}</span>
+            <span className="font-medium text-[#141414]">{seg}</span>
           </div>
         ))}
       </div>
 
-      <div className="mt-3 h-80 w-full">
+      <div className="mt-4 h-80 w-full">
         {data.length === 0 ? (
-          <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-slate-200 text-sm text-slate-500">
+          <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-[#D6D3C9] bg-[#FAF9F6] text-sm text-[#787774]">
             No customer prediction points available.
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <ScatterChart margin={{ top: 16, right: 20, bottom: 20, left: 10 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#F0EFEA" />
               <XAxis
                 type="number"
                 dataKey="churnPct"
                 name="Churn Probability"
                 domain={[0, 100]}
                 unit="%"
-                tick={{ fontSize: 11, fill: "#64748B" }}
+                tick={{ fontSize: 11, fill: "#8C8B85" }}
+                axisLine={{ stroke: "#ECEAE4" }}
+                tickLine={false}
                 label={{
                   value: "90-Day Churn Probability (%)",
                   position: "insideBottom",
                   offset: -10,
-                  style: { fontSize: 11, fill: "#64748B" },
+                  style: { fontSize: 11, fill: "#8C8B85" },
                 }}
               />
               <YAxis
@@ -220,33 +222,35 @@ export function RiskValueScatter({ data, clvThreshold }: RiskValueScatterProps) 
                 name="Predicted CLV"
                 domain={[0, yDomainMax]}
                 tickFormatter={(val: number) => formatGBPCompact(val)}
-                tick={{ fontSize: 11, fill: "#64748B" }}
+                tick={{ fontSize: 11, fill: "#8C8B85" }}
+                axisLine={{ stroke: "#ECEAE4" }}
+                tickLine={false}
                 width={64}
               />
               <ZAxis range={[42, 42]} />
               <Tooltip
-                cursor={{ strokeDasharray: "3 3" }}
+                cursor={{ strokeDasharray: "3 3", stroke: "#D6D3C9" }}
                 content={<ScatterTooltip />}
               />
               <ReferenceLine
                 x={50}
-                stroke="#475569"
+                stroke="#787774"
                 strokeDasharray="5 4"
                 label={{
                   value: "50% Risk",
                   position: "top",
-                  fill: "#475569",
+                  fill: "#787774",
                   fontSize: 11,
                 }}
               />
               <ReferenceLine
                 y={clvThreshold}
-                stroke="#4F46E5"
+                stroke="#141414"
                 strokeDasharray="5 4"
                 label={{
                   value: `CLV ${formatGBP(clvThreshold)}`,
                   position: "insideTopRight",
-                  fill: "#4F46E5",
+                  fill: "#141414",
                   fontSize: 11,
                 }}
               />
@@ -256,7 +260,7 @@ export function RiskValueScatter({ data, clvThreshold }: RiskValueScatterProps) 
                   name={seg}
                   data={seriesBySegment[seg]}
                   fill={SEGMENT_META[seg].color}
-                  fillOpacity={0.78}
+                  fillOpacity={0.82}
                   className="cursor-pointer"
                   onClick={(point: unknown) => {
                     const p = point as { payload?: PlottedPoint } | PlottedPoint;
