@@ -5,8 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
-  ChevronLeft,
-  ChevronRight,
   DatabaseZap,
   LayoutDashboard,
   Menu,
@@ -69,7 +67,7 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const renderNavList = (isCollapsed: boolean) => (
+  const renderNavList = (isCollapsed: boolean, isDesktop: boolean) => (
     <nav aria-label="Main navigation" className="mt-7 space-y-1.5">
       {NAV_ITEMS.map((item) => {
         const active = item.match(pathname);
@@ -80,7 +78,16 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
             href={item.href}
             title={isCollapsed ? item.label : undefined}
             aria-label={item.label}
-            onClick={() => setMobileOpen(false)}
+            onClick={(e) => {
+              if (isDesktop) {
+                if (pathname === item.href && onToggleCollapse) {
+                  e.preventDefault();
+                  onToggleCollapse();
+                }
+              } else {
+                setMobileOpen(false);
+              }
+            }}
             className={`group relative flex items-center rounded-2xl text-sm font-medium transition-colors ${
               isCollapsed
                 ? "mx-auto h-11 w-11 justify-center px-0"
@@ -134,23 +141,8 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
           collapsed ? "lg:w-[76px] lg:px-3 lg:py-4" : "lg:w-64 lg:p-4"
         }`}
       >
-        {onToggleCollapse && (
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            aria-expanded={!collapsed}
-            className="hidden lg:flex absolute -right-3.5 top-7 z-40 h-7 w-7 items-center justify-center rounded-full border border-[#E5E3DC] bg-white text-[#141414] shadow-md transition hover:bg-[#141414] hover:text-white"
-          >
-            {collapsed ? (
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
-        )}
         <BrandHeader collapsed={collapsed} />
-        {renderNavList(collapsed)}
+        {renderNavList(collapsed, true)}
         {renderFooterInfo(collapsed)}
       </aside>
 
@@ -188,7 +180,7 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            {renderNavList(false)}
+            {renderNavList(false, false)}
             {renderFooterInfo(false)}
           </div>
         </div>
