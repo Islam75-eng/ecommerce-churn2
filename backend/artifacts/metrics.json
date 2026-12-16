@@ -1,0 +1,50 @@
+{
+  "churn_comparison": [
+    {
+      "Model": "Random Forest",
+      "CV ROC-AUC": 0.8053,
+      "Train ROC-AUC": 0.8456,
+      "Test ROC-AUC": 0.7887,
+      "Accuracy": 0.72,
+      "Precision": 0.7713,
+      "Recall": 0.7167,
+      "F1-Score": 0.743
+    },
+    {
+      "Model": "XGBoost",
+      "CV ROC-AUC": 0.8036,
+      "Train ROC-AUC": 0.8738,
+      "Test ROC-AUC": 0.7857,
+      "Accuracy": 0.719,
+      "Precision": 0.7605,
+      "Recall": 0.7336,
+      "F1-Score": 0.7468
+    },
+    {
+      "Model": "Logistic Regression",
+      "CV ROC-AUC": 0.792,
+      "Train ROC-AUC": 0.7934,
+      "Test ROC-AUC": 0.7814,
+      "Accuracy": 0.7124,
+      "Precision": 0.7699,
+      "Recall": 0.6998,
+      "F1-Score": 0.7332
+    },
+    {
+      "Model": "Majority Baseline",
+      "CV ROC-AUC": 0.5,
+      "Train ROC-AUC": 0.5,
+      "Test ROC-AUC": 0.5,
+      "Accuracy": 0.5648,
+      "Precision": 0.5648,
+      "Recall": 1.0,
+      "F1-Score": 0.7219
+    }
+  ],
+  "best_churn_model": "Random Forest",
+  "clv_metrics": {
+    "MAE": 422.42,
+    "RMSE": 2947.25,
+    "R2": 0.3077
+  }
+}
