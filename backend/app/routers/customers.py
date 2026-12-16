@@ -10,7 +10,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import asc, desc, func, select
 from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app.database import get_read_db
 from app.ml.explain import compute_shap_explanation, simulate_customer
 from app.ml.segmentation import CHURN_THRESHOLD, get_live_clv_threshold
 from app.models import CustomerPrediction, CustomerRFM, PredictionHistory
@@ -110,17 +110,30 @@ def list_customers(
     sort_order: SortOrder = Query(default="desc"),
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_read_db),
 ) -> PaginatedCustomersResponse:
     """Return a paginated, filtered, and sorted list of customer retention profiles."""
     base_stmt = _build_filtered_query(search, segment, risk_level, sort_by, sort_order)
 
-    count_stmt = select(func.count()).select_from(base_stmt.order_by(None).subquery())
-    total = int(db.execute(count_stmt).scalar_one())
-    total_pages = max(1, math.ceil(total / limit)) if total > 0 else 0
-
     offset = (page - 1) * limit
-    rows = db.execute(base_stmt.offset(offset).limit(limit)).all()
+    paginated_stmt = (
+        base_stmt.add_columns(func.count().over().label("total_count"))
+        .offset(offset)
+        .limit(limit)
+    )
+    rows = db.execute(paginated_stmt).all()
+
+    if rows:
+        total = int(rows[0].total_count)
+    elif page > 1:
+        count_stmt = select(func.count()).select_from(
+            base_stmt.order_by(None).subquery()
+        )
+        total = int(db.execute(count_stmt).scalar_one())
+    else:
+        total = 0
+
+    total_pages = max(1, math.ceil(total / limit)) if total > 0 else 0
 
     items = [
         CustomerListItem(
@@ -156,7 +169,7 @@ def export_customers_csv(
     risk_level: RiskLevel | None = Query(default=None),
     sort_by: SortField = Query(default="revenue_at_risk"),
     sort_order: SortOrder = Query(default="desc"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_read_db),
 ) -> StreamingResponse:
     """Stream filtered customer retention list as a downloadable CSV file."""
     stmt = _build_filtered_query(search, segment, risk_level, sort_by, sort_order)
@@ -184,24 +197,25 @@ def export_customers_csv(
         buffer.seek(0)
         buffer.truncate(0)
 
-        result = db.execute(stmt.execution_options(yield_per=500))
-        for row in result:
-            writer.writerow(
-                [
-                    _sanitize_csv_cell(str(row.customer_id)),
-                    _sanitize_csv_cell(str(row.segment)),
-                    round(float(row.churn_probability), 4),
-                    bool(row.predicted_churn),
-                    round(float(row.predicted_clv), 2),
-                    round(float(row.revenue_at_risk), 2),
-                    round(float(row.recency), 2),
-                    round(float(row.tenure), 2),
-                    int(row.frequency),
-                    round(float(row.monetary), 2),
-                    round(float(row.avg_order_value), 2),
-                    _sanitize_csv_cell(str(row.recommended_action)),
-                ]
-            )
+        result = db.execute(stmt)
+        for partition in result.partitions(500):
+            for row in partition:
+                writer.writerow(
+                    [
+                        _sanitize_csv_cell(str(row.customer_id)),
+                        _sanitize_csv_cell(str(row.segment)),
+                        round(float(row.churn_probability), 4),
+                        bool(row.predicted_churn),
+                        round(float(row.predicted_clv), 2),
+                        round(float(row.revenue_at_risk), 2),
+                        round(float(row.recency), 2),
+                        round(float(row.tenure), 2),
+                        int(row.frequency),
+                        round(float(row.monetary), 2),
+                        round(float(row.avg_order_value), 2),
+                        _sanitize_csv_cell(str(row.recommended_action)),
+                    ]
+                )
             yield buffer.getvalue()
             buffer.seek(0)
             buffer.truncate(0)
@@ -224,13 +238,30 @@ def _get_customer_or_404(db: Session, customer_id: str) -> CustomerRFM:
     return customer
 
 
-@router.get("/{customer_id}", response_model=Customer360Response)
+@router.get(
+    "/{customer_id}",
+    response_model=Customer360Response,
+    response_model_exclude_unset=True,
+)
 def get_customer_360(
-    customer_id: str, db: Session = Depends(get_db)
+    customer_id: str,
+    include_shap: bool = Query(default=False),
+    db: Session = Depends(get_read_db),
 ) -> Customer360Response:
     """Return complete Customer 360 RFM+ features, latest prediction, and history."""
-    customer = _get_customer_or_404(db, customer_id)
-    prediction = db.get(CustomerPrediction, customer_id)
+    row = db.execute(
+        select(CustomerRFM, CustomerPrediction)
+        .outerjoin(
+            CustomerPrediction,
+            CustomerPrediction.customer_id == CustomerRFM.customer_id,
+        )
+        .where(CustomerRFM.customer_id == customer_id)
+    ).one_or_none()
+    if row is None:
+        raise HTTPException(
+            status_code=404, detail=f"Customer '{customer_id}' not found."
+        )
+    customer, prediction = row
     if prediction is None:
         raise HTTPException(
             status_code=404,
@@ -248,6 +279,14 @@ def get_customer_360(
         .all()
     )
 
+    if include_shap:
+        return Customer360Response(
+            rfm=CustomerRfmDetail.model_validate(customer),
+            prediction=CustomerPredictionDetail.model_validate(prediction),
+            history=[PredictionHistoryItem.model_validate(h) for h in history_rows],
+            shap=compute_shap_explanation(customer),
+        )
+
     return Customer360Response(
         rfm=CustomerRfmDetail.model_validate(customer),
         prediction=CustomerPredictionDetail.model_validate(prediction),
@@ -257,7 +296,7 @@ def get_customer_360(
 
 @router.get("/{customer_id}/shap", response_model=ShapResponse)
 def get_customer_shap(
-    customer_id: str, db: Session = Depends(get_db)
+    customer_id: str, db: Session = Depends(get_read_db)
 ) -> ShapResponse:
     """Compute on-demand SHAP churn risk attribution for a customer."""
     customer = _get_customer_or_404(db, customer_id)
@@ -268,7 +307,7 @@ def get_customer_shap(
 def post_customer_simulate(
     customer_id: str,
     payload: SimulateRequest,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_read_db),
 ) -> SimulateResponse:
     """Execute live What-If retention simulation using the live DB CLV threshold."""
     customer = _get_customer_or_404(db, customer_id)

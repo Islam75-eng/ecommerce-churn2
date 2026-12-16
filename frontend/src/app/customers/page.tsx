@@ -14,7 +14,9 @@ import {
 } from "lucide-react";
 import {
   buildExportUrl,
+  getCached,
   getCustomers,
+  getCustomersCacheKey,
   type PaginatedCustomersResponse,
   type RiskLevel,
   type SortField,
@@ -56,9 +58,31 @@ function RetentionActionCenterInner() {
   const urlSortOrder = (searchParams.get("sort_order") ?? "desc") as SortOrder;
   const urlPage = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
 
+  const queryParams = useMemo(
+    () => ({
+      search: urlSearch || undefined,
+      segment: urlSegment || undefined,
+      risk_level: urlRiskLevel || undefined,
+      sort_by: urlSortBy,
+      sort_order: urlSortOrder,
+      page: urlPage,
+      limit: 20,
+    }),
+    [urlPage, urlRiskLevel, urlSearch, urlSegment, urlSortBy, urlSortOrder]
+  );
+
+  const cacheKey = useMemo(
+    () => getCustomersCacheKey(queryParams),
+    [queryParams]
+  );
+
   const [searchInput, setSearchInput] = useState(urlSearch);
-  const [data, setData] = useState<PaginatedCustomersResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<PaginatedCustomersResponse | null>(() =>
+    getCached<PaginatedCustomersResponse>(getCustomersCacheKey(queryParams))
+  );
+  const [loading, setLoading] = useState<boolean>(
+    () => getCached<PaginatedCustomersResponse>(getCustomersCacheKey(queryParams)) === null
+  );
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -93,22 +117,11 @@ function RetentionActionCenterInner() {
     return () => clearTimeout(timer);
   }, [searchInput, updateUrlParams, urlSearch]);
 
-  const queryParams = useMemo(
-    () => ({
-      search: urlSearch || undefined,
-      segment: urlSegment || undefined,
-      risk_level: urlRiskLevel || undefined,
-      sort_by: urlSortBy,
-      sort_order: urlSortOrder,
-      page: urlPage,
-      limit: 20,
-    }),
-    [urlPage, urlRiskLevel, urlSearch, urlSegment, urlSortBy, urlSortOrder]
-  );
-
   const fetchList = useCallback(
-    async (signal?: AbortSignal) => {
-      setLoading(true);
+    async (signal?: AbortSignal, options?: { silent?: boolean }) => {
+      if (!options?.silent) {
+        setLoading(true);
+      }
       setError(null);
       try {
         const res = await getCustomers(queryParams, signal);
@@ -131,9 +144,18 @@ function RetentionActionCenterInner() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchList(controller.signal);
+    const cached = getCached<PaginatedCustomersResponse>(cacheKey);
+    if (cached !== null) {
+      setData(cached);
+      setLoading(false);
+      fetchList(controller.signal, { silent: true });
+    } else {
+      setData(null);
+      setLoading(true);
+      fetchList(controller.signal);
+    }
     return () => controller.abort();
-  }, [fetchList]);
+  }, [cacheKey, fetchList]);
 
   const exportUrl = useMemo(() => buildExportUrl(queryParams), [queryParams]);
 

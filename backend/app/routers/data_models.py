@@ -6,9 +6,11 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
+from app.cache import CACHE_KEY_MODEL_METRICS, app_cache
 from app.config import settings
-from app.database import get_db
+from app.database import get_db, get_read_db
 from app.ml.pipeline import (
     MAX_UPLOAD_BYTES,
     CSVValidationError,
@@ -18,6 +20,18 @@ from app.models import UploadJob
 from app.schemas import UploadJobResponse
 
 router = APIRouter(prefix="/api", tags=["data-models"])
+
+
+def _execute_batch_upload(
+    db: Session, filename: str, content: bytes
+) -> UploadJobResponse:
+    """Create the upload job record and run batch scoring synchronously in a worker thread."""
+    job = UploadJob(filename=filename, status="processing")
+    db.add(job)
+    db.commit()
+    db.refresh(job)
+    completed_job = run_batch_upload_pipeline(db, job, content)
+    return UploadJobResponse.model_validate(completed_job)
 
 
 @router.post("/upload", response_model=UploadJobResponse)
@@ -42,14 +56,8 @@ async def upload_invoices_csv(
             detail="Uploaded file exceeds the 150 MB size limit.",
         )
 
-    job = UploadJob(filename=filename, status="processing")
-    db.add(job)
-    db.commit()
-    db.refresh(job)
-
     try:
-        completed_job = run_batch_upload_pipeline(db, job, content)
-        return UploadJobResponse.model_validate(completed_job)
+        return await run_in_threadpool(_execute_batch_upload, db, filename, content)
     except CSVValidationError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
@@ -60,7 +68,7 @@ async def upload_invoices_csv(
 
 
 @router.get("/jobs", response_model=list[UploadJobResponse])
-def list_upload_jobs(db: Session = Depends(get_db)) -> list[UploadJobResponse]:
+def list_upload_jobs(db: Session = Depends(get_read_db)) -> list[UploadJobResponse]:
     """Return the 20 most recent CSV batch upload jobs."""
     jobs = (
         db.execute(
@@ -75,6 +83,10 @@ def list_upload_jobs(db: Session = Depends(get_db)) -> list[UploadJobResponse]:
 @router.get("/models/metrics")
 def get_model_metrics() -> dict:
     """Read and return evaluation benchmarks directly from artifacts/metrics.json."""
+    hit, cached = app_cache.get(CACHE_KEY_MODEL_METRICS)
+    if hit:
+        return cached
+
     metrics_path = settings.ARTIFACTS_DIR / "metrics.json"
     if not metrics_path.exists():
         raise HTTPException(
@@ -89,4 +101,5 @@ def get_model_metrics() -> dict:
             status_code=500,
             detail=f"Failed to parse model metrics artifact: {exc}",
         ) from exc
+    app_cache.set(CACHE_KEY_MODEL_METRICS, data)
     return data

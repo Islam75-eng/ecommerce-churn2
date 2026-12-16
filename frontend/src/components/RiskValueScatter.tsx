@@ -261,6 +261,7 @@ export function RiskValueScatter({ data, clvThreshold }: RiskValueScatterProps) 
                   data={seriesBySegment[seg]}
                   fill={SEGMENT_META[seg].color}
                   fillOpacity={0.82}
+                  isAnimationActive={false}
                   className="cursor-pointer"
                   onClick={(point: unknown) => {
                     const p = point as { payload?: PlottedPoint } | PlottedPoint;

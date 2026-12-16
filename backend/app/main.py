@@ -1,25 +1,47 @@
 """FastAPI application entry point with ML lifespan loader and CORS setup."""
 
 from contextlib import asynccontextmanager
+import logging
 
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.database import get_db
+from app.database import get_read_db, read_engine
 from app.ml.loader import get_models, load_artifacts
 from app.models import CustomerRFM
 from app.routers import customers, data_models, overview
 from app.schemas import HealthResponse, ModelMetadata
 
+logger = logging.getLogger(__name__)
+
+
+def _prewarm_db_pool(count: int = 2) -> None:
+    """Open and verify pooled DB connections at startup so first requests skip TLS/handshake."""
+    conns = []
+    try:
+        for _ in range(count):
+            conn = read_engine.connect()
+            conns.append(conn)
+            conn.execute(text("SELECT 1"))
+    except Exception as exc:
+        logger.warning("Database pool pre-warm skipped: %s", exc)
+    finally:
+        for conn in conns:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Pre-load ML models and SHAP TreeExplainer once on startup."""
+    """Pre-load ML models, SHAP TreeExplainer, and warm DB pool connections on startup."""
     load_artifacts()
+    _prewarm_db_pool(2)
     yield
 
 
@@ -56,7 +78,7 @@ def root() -> dict[str, str]:
 
 
 @app.get("/api/health", response_model=HealthResponse)
-def health_check(db: Session = Depends(get_db)):
+def health_check(db: Session = Depends(get_read_db)):
     """Verify database connectivity and report loaded ML artifact metadata."""
     models = get_models()
     meta = ModelMetadata(**models.metadata())

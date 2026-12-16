@@ -20,7 +20,13 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { getOverview, type OverviewResponse, type SegmentSummary } from "@/lib/api";
+import {
+  getCached,
+  getOverview,
+  OVERVIEW_CACHE_KEY,
+  type OverviewResponse,
+  type SegmentSummary,
+} from "@/lib/api";
 import {
   formatDays,
   formatGBP,
@@ -84,33 +90,45 @@ const RING_RADIUS = 70;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 export default function ExecutiveOverviewPage() {
-  const [data, setData] = useState<OverviewResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<OverviewResponse | null>(() =>
+    getCached<OverviewResponse>(OVERVIEW_CACHE_KEY)
+  );
+  const [loading, setLoading] = useState<boolean>(
+    () => getCached<OverviewResponse>(OVERVIEW_CACHE_KEY) === null
+  );
   const [error, setError] = useState<string | null>(null);
 
-  const loadData = useCallback(async (signal?: AbortSignal) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await getOverview(signal);
-      setData(res);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") {
-        return;
+  const loadData = useCallback(
+    async (signal?: AbortSignal, options?: { silent?: boolean }) => {
+      if (!options?.silent) {
+        setLoading(true);
       }
-      setError(
-        err instanceof Error ? err.message : "Failed to load executive overview."
-      );
-    } finally {
-      if (!signal?.aborted) {
-        setLoading(false);
+      setError(null);
+      try {
+        const res = await getOverview(signal);
+        setData(res);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Failed to load executive overview."
+        );
+      } finally {
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
       }
-    }
-  }, []);
+    },
+    []
+  );
 
   useEffect(() => {
     const controller = new AbortController();
-    loadData(controller.signal);
+    const hasCached = getCached<OverviewResponse>(OVERVIEW_CACHE_KEY) !== null;
+    loadData(controller.signal, { silent: hasCached });
     return () => controller.abort();
   }, [loadData]);
 
@@ -280,6 +298,7 @@ export default function ExecutiveOverviewPage() {
                     fill="#141414"
                     radius={[8, 8, 0, 0]}
                     barSize={28}
+                    isAnimationActive={false}
                   />
                   <Bar
                     yAxisId="right"
@@ -288,6 +307,7 @@ export default function ExecutiveOverviewPage() {
                     fill="#F87171"
                     radius={[8, 8, 0, 0]}
                     barSize={28}
+                    isAnimationActive={false}
                   />
                 </BarChart>
               </ResponsiveContainer>

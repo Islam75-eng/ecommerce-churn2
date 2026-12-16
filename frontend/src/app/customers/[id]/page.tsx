@@ -15,10 +15,10 @@ import {
 } from "lucide-react";
 import {
   ApiError,
+  getCached,
   getCustomer360,
-  getCustomerShap,
+  getCustomer360CacheKey,
   type Customer360Response,
-  type ShapResponse,
 } from "@/lib/api";
 import {
   formatDateTime,
@@ -41,27 +41,38 @@ export default function Customer360Page({
 }) {
   const resolvedParams = use(params);
   const customerId = decodeURIComponent(resolvedParams.id);
+  const cacheKey = getCustomer360CacheKey(customerId, true);
 
-  const [profile, setProfile] = useState<Customer360Response | null>(null);
-  const [shapData, setShapData] = useState<ShapResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [profile, setProfile] = useState<Customer360Response | null>(() =>
+    getCached<Customer360Response>(cacheKey)
+  );
+  const [loading, setLoading] = useState<boolean>(
+    () => getCached<Customer360Response>(cacheKey) === null
+  );
   const [error, setError] = useState<{ status: number; message: string } | null>(
     null
   );
 
   useEffect(() => {
     const controller = new AbortController();
+    const cached = getCached<Customer360Response>(cacheKey);
 
-    async function load() {
+    if (cached !== null) {
+      setProfile(cached);
+      setLoading(false);
+      setError(null);
+    } else {
+      setProfile(null);
       setLoading(true);
       setError(null);
+    }
+
+    async function load() {
       try {
-        const [p, s] = await Promise.all([
-          getCustomer360(customerId, controller.signal),
-          getCustomerShap(customerId, controller.signal),
-        ]);
+        const p = await getCustomer360(customerId, controller.signal, {
+          includeShap: true,
+        });
         setProfile(p);
-        setShapData(s);
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") {
           return;
@@ -86,7 +97,7 @@ export default function Customer360Page({
 
     load();
     return () => controller.abort();
-  }, [customerId]);
+  }, [cacheKey, customerId]);
 
   if (loading) {
     return (
@@ -373,10 +384,14 @@ export default function Customer360Page({
       </div>
 
       {/* SHAP Explainability */}
-      {shapData && <ShapWaterfallChart shap={shapData} />}
+      {profile.shap && <ShapWaterfallChart shap={profile.shap} />}
 
       {/* Interactive What-If Retention Simulator */}
-      <WhatIfSimulator customerId={rfm.customer_id} rfm={rfm} />
+      <WhatIfSimulator
+        customerId={rfm.customer_id}
+        rfm={rfm}
+        prediction={prediction}
+      />
 
       {/* Prediction History */}
       <div className="overflow-hidden rounded-[24px] border border-[#ECEAE4] bg-white shadow-[0_2px_12px_rgba(0,0,0,0.03)]">

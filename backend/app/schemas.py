@@ -150,14 +150,6 @@ class PredictionHistoryItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class Customer360Response(BaseModel):
-    """Complete Customer 360 profile returned by GET /api/customers/{customer_id}."""
-
-    rfm: CustomerRfmDetail
-    prediction: CustomerPredictionDetail
-    history: list[PredictionHistoryItem]
-
-
 class ShapContribution(BaseModel):
     """Single feature's SHAP attribution toward churn risk."""
 
@@ -175,6 +167,15 @@ class ShapResponse(BaseModel):
     base_value: float
     shap_probability: float
     contributions: list[ShapContribution]
+
+
+class Customer360Response(BaseModel):
+    """Complete Customer 360 profile returned by GET /api/customers/{customer_id}."""
+
+    rfm: CustomerRfmDetail
+    prediction: CustomerPredictionDetail
+    history: list[PredictionHistoryItem]
+    shap: ShapResponse | None = None
 
 
 class SimulateRequest(BaseModel):

@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
+from app.cache import invalidate_all_caches
 from app.ml.loader import DEFAULT_FEATURES, get_models
 from app.ml.segmentation import (
     CHURN_THRESHOLD,
@@ -238,7 +239,7 @@ def run_batch_upload_pipeline(db: Session, job: UploadJob, content: bytes) -> Up
             select(CustomerPrediction.customer_id).limit(1)
         ).scalar_one_or_none()
         clv_threshold = (
-            get_live_clv_threshold(db)
+            get_live_clv_threshold(db, use_cache=False)
             if has_existing is not None
             else compute_batch_clv_threshold(pred_clvs)
         )
@@ -357,6 +358,7 @@ def run_batch_upload_pipeline(db: Session, job: UploadJob, content: bytes) -> Up
         job.completed_at = datetime.now(timezone.utc)
         db.commit()
         db.refresh(job)
+        invalidate_all_caches()
         return job
 
     except CSVValidationError as exc:

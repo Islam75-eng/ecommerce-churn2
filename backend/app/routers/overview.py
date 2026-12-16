@@ -1,15 +1,17 @@
 """Executive overview metrics, segment summaries, scatter sample, and top VIPs."""
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import case, func, select, text
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app.cache import CACHE_KEY_CLV_THRESHOLD, CACHE_KEY_OVERVIEW, app_cache
+from app.database import get_read_db
 from app.ml.segmentation import (
     CHURN_THRESHOLD,
+    CLV_FALLBACK,
+    CLV_MIN_FLOOR,
     SEGMENT_ORDER,
     SEGMENT_VIPS_AT_RISK,
-    get_live_clv_threshold,
 )
 from app.models import CustomerPrediction, CustomerRFM
 from app.schemas import (
@@ -24,79 +26,95 @@ router = APIRouter(prefix="/api", tags=["overview"])
 
 
 @router.get("/overview", response_model=OverviewResponse)
-def get_overview(db: Session = Depends(get_db)) -> OverviewResponse:
+def get_overview(db: Session = Depends(get_read_db)) -> OverviewResponse:
     """Return executive KPIs, 4-quadrant breakdown, scatter sample, and top 5 VIPs at risk."""
-    agg_stmt = select(
-        func.count(CustomerPrediction.customer_id).label("total_customers"),
-        func.coalesce(
-            func.sum(
-                case(
-                    (CustomerPrediction.churn_probability >= CHURN_THRESHOLD, 1),
-                    else_=0,
-                )
-            ),
-            0,
-        ).label("high_risk_count"),
-        func.coalesce(func.avg(CustomerPrediction.churn_probability), 0.0).label(
-            "avg_churn_prob"
-        ),
-        func.coalesce(func.sum(CustomerPrediction.predicted_clv), 0.0).label(
-            "total_predicted_clv"
-        ),
-        func.coalesce(func.sum(CustomerPrediction.revenue_at_risk), 0.0).label(
-            "total_revenue_at_risk"
-        ),
-        func.coalesce(
-            func.sum(
-                case(
-                    (
-                        CustomerPrediction.churn_probability >= CHURN_THRESHOLD,
-                        CustomerPrediction.predicted_clv,
-                    ),
-                    else_=0.0,
-                )
-            ),
-            0.0,
-        ).label("high_risk_clv_exposure"),
-    )
-    agg = db.execute(agg_stmt).one()
+    hit, cached = app_cache.get(CACHE_KEY_OVERVIEW)
+    if hit:
+        return cached
 
-    total_customers = int(agg.total_customers or 0)
-    high_risk_count = int(agg.high_risk_count or 0)
+    summary_sql = text(
+        """
+        WITH kpi_agg AS (
+            SELECT
+                COUNT(customer_id) AS total_customers,
+                COALESCE(SUM(CASE WHEN churn_probability >= :churn_threshold THEN 1 ELSE 0 END), 0) AS high_risk_count,
+                COALESCE(AVG(churn_probability), 0.0) AS avg_churn_prob,
+                COALESCE(SUM(predicted_clv), 0.0) AS total_predicted_clv,
+                COALESCE(SUM(revenue_at_risk), 0.0) AS total_revenue_at_risk,
+                COALESCE(SUM(CASE WHEN churn_probability >= :churn_threshold THEN predicted_clv ELSE 0.0 END), 0.0) AS high_risk_clv_exposure,
+                PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY predicted_clv) AS p75_clv
+            FROM customer_predictions
+        ),
+        seg_agg AS (
+            SELECT
+                segment,
+                COUNT(customer_id) AS customer_count,
+                COALESCE(SUM(predicted_clv), 0.0) AS total_clv,
+                COALESCE(SUM(revenue_at_risk), 0.0) AS revenue_at_risk,
+                COALESCE(AVG(churn_probability), 0.0) AS avg_churn_prob
+            FROM customer_predictions
+            GROUP BY segment
+        )
+        SELECT
+            'kpi' AS row_type,
+            NULL::text AS segment,
+            total_customers,
+            high_risk_count,
+            avg_churn_prob,
+            total_predicted_clv,
+            total_revenue_at_risk,
+            high_risk_clv_exposure,
+            p75_clv
+        FROM kpi_agg
+        UNION ALL
+        SELECT
+            'segment' AS row_type,
+            segment,
+            customer_count AS total_customers,
+            NULL::bigint AS high_risk_count,
+            avg_churn_prob,
+            total_clv AS total_predicted_clv,
+            revenue_at_risk AS total_revenue_at_risk,
+            NULL::double precision AS high_risk_clv_exposure,
+            NULL::double precision AS p75_clv
+        FROM seg_agg
+        """
+    )
+    summary_rows = db.execute(
+        summary_sql, {"churn_threshold": CHURN_THRESHOLD}
+    ).all()
+    kpi_row = next(row for row in summary_rows if row.row_type == "kpi")
+    seg_rows = {
+        row.segment: row for row in summary_rows if row.row_type == "segment"
+    }
+
+    total_customers = int(kpi_row.total_customers or 0)
+    high_risk_count = int(kpi_row.high_risk_count or 0)
     churn_risk_rate = (
         round((high_risk_count / total_customers) * 100.0, 2)
         if total_customers > 0
         else 0.0
     )
-    avg_churn_probability = round(float(agg.avg_churn_prob or 0.0) * 100.0, 2)
-    clv_threshold = round(get_live_clv_threshold(db), 2)
+    avg_churn_probability = round(float(kpi_row.avg_churn_prob or 0.0) * 100.0, 2)
+    live_clv = (
+        CLV_FALLBACK
+        if kpi_row.p75_clv is None
+        else max(CLV_MIN_FLOOR, float(kpi_row.p75_clv))
+    )
+    app_cache.set(CACHE_KEY_CLV_THRESHOLD, live_clv)
+    clv_threshold = round(live_clv, 2)
 
     kpis = OverviewKpis(
         total_customers=total_customers,
         high_risk_count=high_risk_count,
         churn_risk_rate=churn_risk_rate,
         avg_churn_probability=avg_churn_probability,
-        total_predicted_clv=round(float(agg.total_predicted_clv or 0.0), 2),
-        total_revenue_at_risk=round(float(agg.total_revenue_at_risk or 0.0), 2),
-        high_risk_clv_exposure=round(float(agg.high_risk_clv_exposure or 0.0), 2),
+        total_predicted_clv=round(float(kpi_row.total_predicted_clv or 0.0), 2),
+        total_revenue_at_risk=round(float(kpi_row.total_revenue_at_risk or 0.0), 2),
+        high_risk_clv_exposure=round(float(kpi_row.high_risk_clv_exposure or 0.0), 2),
         clv_threshold=clv_threshold,
     )
 
-    seg_stmt = select(
-        CustomerPrediction.segment,
-        func.count(CustomerPrediction.customer_id).label("customer_count"),
-        func.coalesce(func.sum(CustomerPrediction.predicted_clv), 0.0).label(
-            "total_clv"
-        ),
-        func.coalesce(func.sum(CustomerPrediction.revenue_at_risk), 0.0).label(
-            "revenue_at_risk"
-        ),
-        func.coalesce(func.avg(CustomerPrediction.churn_probability), 0.0).label(
-            "avg_churn_prob"
-        ),
-    ).group_by(CustomerPrediction.segment)
-
-    seg_rows = {row.segment: row for row in db.execute(seg_stmt).all()}
     segments: list[SegmentSummary] = []
     for seg_name in SEGMENT_ORDER:
         row = seg_rows.get(seg_name)
@@ -114,9 +132,9 @@ def get_overview(db: Session = Depends(get_db)) -> OverviewResponse:
             segments.append(
                 SegmentSummary(
                     segment=seg_name,
-                    customer_count=int(row.customer_count),
-                    total_clv=round(float(row.total_clv), 2),
-                    revenue_at_risk=round(float(row.revenue_at_risk), 2),
+                    customer_count=int(row.total_customers),
+                    total_clv=round(float(row.total_predicted_clv), 2),
+                    revenue_at_risk=round(float(row.total_revenue_at_risk), 2),
                     avg_churn_probability=round(float(row.avg_churn_prob) * 100.0, 2),
                 )
             )
@@ -186,9 +204,11 @@ def get_overview(db: Session = Depends(get_db)) -> OverviewResponse:
         for row in vip_rows
     ]
 
-    return OverviewResponse(
+    response = OverviewResponse(
         kpis=kpis,
         segments=segments,
         scatter_sample=scatter_sample,
         top_vips_at_risk=top_vips_at_risk,
     )
+    app_cache.set(CACHE_KEY_OVERVIEW, response)
+    return response

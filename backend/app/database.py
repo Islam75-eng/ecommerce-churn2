@@ -33,6 +33,9 @@ engine = create_engine(
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
+read_engine = engine.execution_options(isolation_level="AUTOCOMMIT")
+ReadSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=read_engine)
+
 
 class Base(DeclarativeBase):
     """Base declarative class for all ORM models."""
@@ -41,6 +44,15 @@ class Base(DeclarativeBase):
 def get_db() -> Generator[Session, None, None]:
     """Provide a transactional SQLAlchemy session per request."""
     db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def get_read_db() -> Generator[Session, None, None]:
+    """Provide a read-only AUTOCOMMIT SQLAlchemy session sharing the main pool."""
+    db = ReadSessionLocal()
     try:
         yield db
     finally:

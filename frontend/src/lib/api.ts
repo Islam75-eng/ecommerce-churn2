@@ -130,6 +130,7 @@ export interface Customer360Response {
   rfm: CustomerRfmDetail;
   prediction: CustomerPredictionDetail;
   history: PredictionHistoryItem[];
+  shap?: ShapResponse;
 }
 
 export interface ShapContribution {
@@ -227,6 +228,42 @@ export const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
 ).replace(/\/+$/, "");
 
+const CACHE_TTL_MS = 60_000;
+
+interface CacheEntry<T> {
+  data: T;
+  expiresAt: number;
+}
+
+const apiCache = new Map<string, CacheEntry<unknown>>();
+
+export const OVERVIEW_CACHE_KEY = "/api/overview";
+export const JOBS_CACHE_KEY = "/api/jobs";
+export const MODEL_METRICS_CACHE_KEY = "/api/models/metrics";
+
+export function getCached<T>(key: string): T | null {
+  const entry = apiCache.get(key);
+  if (!entry) {
+    return null;
+  }
+  if (Date.now() >= entry.expiresAt) {
+    apiCache.delete(key);
+    return null;
+  }
+  return entry.data as T;
+}
+
+function setCached<T>(key: string, data: T): void {
+  apiCache.set(key, {
+    data,
+    expiresAt: Date.now() + CACHE_TTL_MS,
+  });
+}
+
+export function clearApiCache(): void {
+  apiCache.clear();
+}
+
 export class ApiError extends Error {
   status: number;
 
@@ -273,12 +310,21 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+async function fetchJsonCached<T>(
+  path: string,
+  init?: RequestInit
+): Promise<T> {
+  const data = await fetchJson<T>(path, init);
+  setCached(path, data);
+  return data;
+}
+
 export function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
   return fetchJson<HealthResponse>("/api/health", { signal });
 }
 
 export function getOverview(signal?: AbortSignal): Promise<OverviewResponse> {
-  return fetchJson<OverviewResponse>("/api/overview", { signal });
+  return fetchJsonCached<OverviewResponse>(OVERVIEW_CACHE_KEY, { signal });
 }
 
 function toCustomerSearchParams(
@@ -312,13 +358,19 @@ function toCustomerSearchParams(
   return qs;
 }
 
+export function getCustomersCacheKey(
+  params: CustomerQueryParams = {}
+): string {
+  const qs = toCustomerSearchParams(params, true).toString();
+  return `/api/customers${qs ? `?${qs}` : ""}`;
+}
+
 export function getCustomers(
   params: CustomerQueryParams = {},
   signal?: AbortSignal
 ): Promise<PaginatedCustomersResponse> {
-  const qs = toCustomerSearchParams(params, true).toString();
-  return fetchJson<PaginatedCustomersResponse>(
-    `/api/customers${qs ? `?${qs}` : ""}`,
+  return fetchJsonCached<PaginatedCustomersResponse>(
+    getCustomersCacheKey(params),
     { signal }
   );
 }
@@ -328,24 +380,36 @@ export function buildExportUrl(params: CustomerQueryParams = {}): string {
   return `${API_BASE_URL}/api/customers/export${qs ? `?${qs}` : ""}`;
 }
 
+export function getCustomer360CacheKey(
+  customerId: string,
+  includeShap = false
+): string {
+  const base = `/api/customers/${encodeURIComponent(customerId)}`;
+  return includeShap ? `${base}?include_shap=true` : base;
+}
+
 export function getCustomer360(
   customerId: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  options?: { includeShap?: boolean }
 ): Promise<Customer360Response> {
-  return fetchJson<Customer360Response>(
-    `/api/customers/${encodeURIComponent(customerId)}`,
+  return fetchJsonCached<Customer360Response>(
+    getCustomer360CacheKey(customerId, Boolean(options?.includeShap)),
     { signal }
   );
+}
+
+export function getCustomerShapCacheKey(customerId: string): string {
+  return `/api/customers/${encodeURIComponent(customerId)}/shap`;
 }
 
 export function getCustomerShap(
   customerId: string,
   signal?: AbortSignal
 ): Promise<ShapResponse> {
-  return fetchJson<ShapResponse>(
-    `/api/customers/${encodeURIComponent(customerId)}/shap`,
-    { signal }
-  );
+  return fetchJsonCached<ShapResponse>(getCustomerShapCacheKey(customerId), {
+    signal,
+  });
 }
 
 export function simulateCustomer(
@@ -364,25 +428,29 @@ export function simulateCustomer(
   );
 }
 
-export function uploadInvoicesCsv(
+export async function uploadInvoicesCsv(
   file: File,
   signal?: AbortSignal
 ): Promise<UploadJobResponse> {
   const formData = new FormData();
   formData.append("file", file);
-  return fetchJson<UploadJobResponse>("/api/upload", {
+  const job = await fetchJson<UploadJobResponse>("/api/upload", {
     method: "POST",
     body: formData,
     signal,
   });
+  clearApiCache();
+  return job;
 }
 
 export function getJobs(signal?: AbortSignal): Promise<UploadJobResponse[]> {
-  return fetchJson<UploadJobResponse[]>("/api/jobs", { signal });
+  return fetchJsonCached<UploadJobResponse[]>(JOBS_CACHE_KEY, { signal });
 }
 
 export function getModelMetrics(
   signal?: AbortSignal
 ): Promise<ModelMetricsResponse> {
-  return fetchJson<ModelMetricsResponse>("/api/models/metrics", { signal });
+  return fetchJsonCached<ModelMetricsResponse>(MODEL_METRICS_CACHE_KEY, {
+    signal,
+  });
 }

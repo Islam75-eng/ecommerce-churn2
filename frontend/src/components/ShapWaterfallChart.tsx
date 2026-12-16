@@ -165,7 +165,12 @@ export function ShapWaterfallChart({ shap }: ShapWaterfallChartProps) {
               content={<ShapTooltip />}
             />
             <ReferenceLine x={0} stroke="#141414" strokeWidth={1.5} />
-            <Bar dataKey="shap_value" radius={[6, 6, 6, 6]} barSize={20}>
+            <Bar
+              dataKey="shap_value"
+              radius={[6, 6, 6, 6]}
+              barSize={20}
+              isAnimationActive={false}
+            >
               {rows.map((entry) => (
                 <Cell
                   key={entry.feature}

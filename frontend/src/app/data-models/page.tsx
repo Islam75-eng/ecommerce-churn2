@@ -21,8 +21,11 @@ import {
   YAxis,
 } from "recharts";
 import {
+  getCached,
   getJobs,
   getModelMetrics,
+  JOBS_CACHE_KEY,
+  MODEL_METRICS_CACHE_KEY,
   uploadInvoicesCsv,
   type ModelMetricsResponse,
   type UploadJobResponse,
@@ -63,9 +66,17 @@ function JobStatusBadge({ status }: { status: string }) {
 }
 
 export default function DataModelsPage() {
-  const [jobs, setJobs] = useState<UploadJobResponse[]>([]);
-  const [metrics, setMetrics] = useState<ModelMetricsResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [jobs, setJobs] = useState<UploadJobResponse[]>(
+    () => getCached<UploadJobResponse[]>(JOBS_CACHE_KEY) ?? []
+  );
+  const [metrics, setMetrics] = useState<ModelMetricsResponse | null>(() =>
+    getCached<ModelMetricsResponse>(MODEL_METRICS_CACHE_KEY)
+  );
+  const [loading, setLoading] = useState<boolean>(
+    () =>
+      getCached<UploadJobResponse[]>(JOBS_CACHE_KEY) === null ||
+      getCached<ModelMetricsResponse>(MODEL_METRICS_CACHE_KEY) === null
+  );
   const [error, setError] = useState<string | null>(null);
 
   const [dragActive, setDragActive] = useState(false);
@@ -76,31 +87,36 @@ export default function DataModelsPage() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const loadAll = useCallback(async (signal?: AbortSignal) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [jobsRes, metricsRes] = await Promise.all([
-        getJobs(signal),
-        getModelMetrics(signal),
-      ]);
-      setJobs(jobsRes);
-      setMetrics(metricsRes);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") {
-        return;
+  const loadAll = useCallback(
+    async (signal?: AbortSignal, options?: { silent?: boolean }) => {
+      if (!options?.silent) {
+        setLoading(true);
       }
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to load sync jobs and model benchmarks."
-      );
-    } finally {
-      if (!signal?.aborted) {
-        setLoading(false);
+      setError(null);
+      try {
+        const [jobsRes, metricsRes] = await Promise.all([
+          getJobs(signal),
+          getModelMetrics(signal),
+        ]);
+        setJobs(jobsRes);
+        setMetrics(metricsRes);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Failed to load sync jobs and model benchmarks."
+        );
+      } finally {
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
       }
-    }
-  }, []);
+    },
+    []
+  );
 
   const refreshJobsOnly = useCallback(async () => {
     try {
@@ -113,7 +129,10 @@ export default function DataModelsPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    loadAll(controller.signal);
+    const hasCached =
+      getCached<UploadJobResponse[]>(JOBS_CACHE_KEY) !== null &&
+      getCached<ModelMetricsResponse>(MODEL_METRICS_CACHE_KEY) !== null;
+    loadAll(controller.signal, { silent: hasCached });
     return () => controller.abort();
   }, [loadAll]);
 
@@ -459,26 +478,31 @@ export default function DataModelsPage() {
                       dataKey="Test ROC-AUC"
                       fill="#141414"
                       radius={[6, 6, 0, 0]}
+                      isAnimationActive={false}
                     />
                     <Bar
                       dataKey="Accuracy"
                       fill="#3B82F6"
                       radius={[6, 6, 0, 0]}
+                      isAnimationActive={false}
                     />
                     <Bar
                       dataKey="Precision"
                       fill="#22C55E"
                       radius={[6, 6, 0, 0]}
+                      isAnimationActive={false}
                     />
                     <Bar
                       dataKey="Recall"
                       fill="#F59E0B"
                       radius={[6, 6, 0, 0]}
+                      isAnimationActive={false}
                     />
                     <Bar
                       dataKey="F1-Score"
                       fill="#8B5CF6"
                       radius={[6, 6, 0, 0]}
+                      isAnimationActive={false}
                     />
                   </BarChart>
                 </ResponsiveContainer>

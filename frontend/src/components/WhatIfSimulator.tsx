@@ -4,9 +4,11 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, RotateCcw, SlidersHorizontal } from "lucide-react";
 import {
   simulateCustomer,
+  type CustomerPredictionDetail,
   type CustomerRfmDetail,
   type SimulateRequest,
   type SimulateResponse,
+  type SimulateState,
 } from "@/lib/api";
 import { formatGBP, formatPercent } from "@/lib/formatters";
 import { SegmentBadge } from "@/components/SegmentBadge";
@@ -14,6 +16,7 @@ import { SegmentBadge } from "@/components/SegmentBadge";
 interface WhatIfSimulatorProps {
   customerId: string;
   rfm: CustomerRfmDetail;
+  prediction: CustomerPredictionDetail;
 }
 
 interface SimValues {
@@ -36,11 +39,89 @@ function initialValues(rfm: CustomerRfmDetail): SimValues {
   };
 }
 
-export function WhatIfSimulator({ customerId, rfm }: WhatIfSimulatorProps) {
-  const baseline = useMemo(() => initialValues(rfm), [rfm]);
+function isSameAsBaseline(values: SimValues, baseline: SimValues): boolean {
+  return (
+    values.recency === baseline.recency &&
+    values.frequency === baseline.frequency &&
+    values.monetary === baseline.monetary &&
+    values.avg_order_value === baseline.avg_order_value &&
+    values.total_items === baseline.total_items &&
+    values.unique_products === baseline.unique_products
+  );
+}
+
+function buildBaselineResult(
+  customerId: string,
+  rfm: CustomerRfmDetail,
+  prediction: CustomerPredictionDetail
+): SimulateResponse {
+  const baselineState: SimulateState = {
+    features: {
+      Recency: rfm.recency,
+      Tenure: rfm.tenure,
+      Frequency: rfm.frequency,
+      Monetary: rfm.monetary,
+      TotalItems: rfm.total_items,
+      UniqueProducts: rfm.unique_products,
+      AvgOrderValue: rfm.avg_order_value,
+    },
+    churn_probability: prediction.churn_probability,
+    predicted_clv: prediction.predicted_clv,
+    revenue_at_risk: prediction.revenue_at_risk,
+    segment: prediction.segment,
+  };
+  return {
+    customer_id: customerId,
+    original: baselineState,
+    simulated: baselineState,
+    deltas: {
+      churn_probability_diff: 0,
+      predicted_clv_diff: 0,
+      segment_changed: false,
+    },
+  };
+}
+
+export function WhatIfSimulator({
+  customerId,
+  rfm,
+  prediction,
+}: WhatIfSimulatorProps) {
+  const baseline = useMemo(
+    () => initialValues(rfm),
+    // Depend on primitive values so background SWR revalidation with identical numbers preserves edits
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      rfm.recency,
+      rfm.frequency,
+      rfm.monetary,
+      rfm.avg_order_value,
+      rfm.total_items,
+      rfm.unique_products,
+    ]
+  );
+  const baselineResult = useMemo(
+    () => buildBaselineResult(customerId, rfm, prediction),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      customerId,
+      rfm.recency,
+      rfm.tenure,
+      rfm.frequency,
+      rfm.monetary,
+      rfm.total_items,
+      rfm.unique_products,
+      rfm.avg_order_value,
+      prediction.churn_probability,
+      prediction.predicted_clv,
+      prediction.revenue_at_risk,
+      prediction.segment,
+    ]
+  );
+
   const [values, setValues] = useState<SimValues>(baseline);
-  const [result, setResult] = useState<SimulateResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [result, setResult] = useState<SimulateResponse | null>(baselineResult);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -53,17 +134,35 @@ export function WhatIfSimulator({ customerId, rfm }: WhatIfSimulatorProps) {
       itemsMax: Math.max(1000, Math.ceil(rfm.total_items * 2)),
       productsMax: Math.max(250, Math.ceil(rfm.unique_products * 2)),
     }),
-    [rfm]
+    [
+      rfm.recency,
+      rfm.frequency,
+      rfm.monetary,
+      rfm.avg_order_value,
+      rfm.total_items,
+      rfm.unique_products,
+    ]
   );
 
   useEffect(() => {
     setValues(baseline);
-  }, [baseline]);
+    setResult(baselineResult);
+    setLoading(false);
+    setError(null);
+  }, [baseline, baselineResult]);
 
   useEffect(() => {
     if (debounceRef.current) {
       clearTimeout(debounceRef.current);
     }
+
+    if (isSameAsBaseline(values, baseline)) {
+      setResult(baselineResult);
+      setLoading(false);
+      setError(null);
+      return;
+    }
+
     const controller = new AbortController();
 
     debounceRef.current = setTimeout(async () => {
@@ -101,7 +200,7 @@ export function WhatIfSimulator({ customerId, rfm }: WhatIfSimulatorProps) {
       }
       controller.abort();
     };
-  }, [customerId, rfm.tenure, values]);
+  }, [baseline, baselineResult, customerId, rfm.tenure, values]);
 
   const handleChange = (key: keyof SimValues, rawVal: number, isInt: boolean) => {
     if (Number.isNaN(rawVal)) {
@@ -113,7 +212,13 @@ export function WhatIfSimulator({ customerId, rfm }: WhatIfSimulatorProps) {
   };
 
   const handleReset = () => {
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+    }
     setValues(baseline);
+    setResult(baselineResult);
+    setLoading(false);
+    setError(null);
   };
 
   const controls: Array<{

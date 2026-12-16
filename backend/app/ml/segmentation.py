@@ -6,6 +6,7 @@ import numpy as np
 from sqlalchemy import case, func, select, update
 from sqlalchemy.orm import Session
 
+from app.cache import CACHE_KEY_CLV_THRESHOLD, app_cache
 from app.models import CustomerPrediction
 
 CHURN_THRESHOLD: float = 0.50
@@ -40,15 +41,21 @@ def compute_batch_clv_threshold(predicted_clvs: np.ndarray | Sequence[float]) ->
     return max(CLV_MIN_FLOOR, float(np.percentile(arr, 75)))
 
 
-def get_live_clv_threshold(db: Session) -> float:
+def get_live_clv_threshold(db: Session, *, use_cache: bool = True) -> float:
     """Query the live 75th percentile of predicted_clv from PostgreSQL."""
+    if use_cache:
+        hit, cached = app_cache.get(CACHE_KEY_CLV_THRESHOLD)
+        if hit:
+            return float(cached)
+
     stmt = select(
         func.percentile_cont(0.75).within_group(CustomerPrediction.predicted_clv)
     )
     p75 = db.execute(stmt).scalar_one_or_none()
-    if p75 is None:
-        return CLV_FALLBACK
-    return max(CLV_MIN_FLOOR, float(p75))
+    threshold = CLV_FALLBACK if p75 is None else max(CLV_MIN_FLOOR, float(p75))
+    if use_cache:
+        app_cache.set(CACHE_KEY_CLV_THRESHOLD, threshold)
+    return threshold
 
 
 def classify_customer(
@@ -83,7 +90,7 @@ def assign_segments_vectorized(
 
 def recompute_all_segments(db: Session) -> float:
     """Reclassify all customer_predictions rows using the live DB 75th percentile."""
-    clv_threshold = get_live_clv_threshold(db)
+    clv_threshold = get_live_clv_threshold(db, use_cache=False)
 
     high_risk = CustomerPrediction.churn_probability >= CHURN_THRESHOLD
     high_value = CustomerPrediction.predicted_clv >= clv_threshold
