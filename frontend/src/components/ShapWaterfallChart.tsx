@@ -1,0 +1,174 @@
+"use client";
+
+import React, { useMemo } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import type { ShapContribution, ShapResponse } from "@/lib/api";
+import { formatGBP, formatPercent } from "@/lib/formatters";
+
+interface ShapWaterfallChartProps {
+  shap: ShapResponse;
+}
+
+interface ChartRow extends ShapContribution {
+  displayLabel: string;
+  formattedValue: string;
+}
+
+function formatFeatureValue(feature: string, val: number): string {
+  if (feature === "Monetary" || feature === "AvgOrderValue") {
+    return formatGBP(val);
+  }
+  if (feature === "Recency" || feature === "Tenure") {
+    return `${Math.round(val)} d`;
+  }
+  return new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 }).format(val);
+}
+
+function ShapTooltip({
+  active,
+  payload,
+}: {
+  active?: boolean;
+  payload?: ReadonlyArray<{ payload?: ChartRow }>;
+}) {
+  if (!active || !payload || payload.length === 0) {
+    return null;
+  }
+  const item = payload[0]?.payload;
+  if (!item) {
+    return null;
+  }
+  const increases = item.shap_value > 0;
+  return (
+    <div className="rounded-lg border border-slate-200 bg-white p-3 text-xs shadow-lg">
+      <div className="font-semibold text-slate-900">{item.label}</div>
+      <div className="mt-1.5 space-y-1 text-slate-600 tabular-nums">
+        <div className="flex justify-between gap-4">
+          <span>Observed Value:</span>
+          <span className="font-medium text-slate-900">
+            {item.formattedValue}
+          </span>
+        </div>
+        <div className="flex justify-between gap-4">
+          <span>SHAP Impact (log-odds):</span>
+          <span
+            className={`font-semibold ${
+              increases
+                ? "text-red-600"
+                : item.shap_value < 0
+                ? "text-emerald-600"
+                : "text-slate-600"
+            }`}
+          >
+            {item.shap_value > 0 ? `+${item.shap_value.toFixed(4)}` : item.shap_value.toFixed(4)}
+          </span>
+        </div>
+      </div>
+      <div className="mt-1.5 text-[11px] text-slate-500">
+        {increases
+          ? "Pushes churn risk higher"
+          : item.shap_value < 0
+          ? "Reduces churn risk"
+          : "Neutral contribution"}
+      </div>
+    </div>
+  );
+}
+
+export function ShapWaterfallChart({ shap }: ShapWaterfallChartProps) {
+  const rows: ChartRow[] = useMemo(() => {
+    return shap.contributions.map((c) => {
+      const formattedValue = formatFeatureValue(c.feature, c.value);
+      return {
+        ...c,
+        formattedValue,
+        displayLabel: `${c.label} (${formattedValue})`,
+      };
+    });
+  }, [shap.contributions]);
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 className="text-base font-semibold text-slate-900">
+            SHAP Churn Risk Attribution
+          </h2>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Live TreeExplainer log-odds contributions from the XGBoost SHAP
+            explainer (explainer probability:{" "}
+            <span className="font-semibold text-slate-800 tabular-nums">
+              {formatPercent(shap.shap_probability)}
+            </span>
+            , base log-odds:{" "}
+            <span className="font-semibold text-slate-800 tabular-nums">
+              {shap.base_value.toFixed(3)}
+            </span>
+            ).
+          </p>
+        </div>
+        <div className="flex items-center gap-3 text-xs">
+          <span className="inline-flex items-center gap-1.5 text-slate-600">
+            <span className="h-2.5 w-2.5 rounded-sm bg-red-500" />
+            Increases Risk
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-slate-600">
+            <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />
+            Lowers Risk
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-4 h-72 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={rows}
+            layout="vertical"
+            margin={{ top: 6, right: 24, bottom: 6, left: 10 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E2E8F0" />
+            <XAxis
+              type="number"
+              tick={{ fontSize: 11, fill: "#64748B" }}
+              tickFormatter={(val: number) =>
+                val > 0 ? `+${val.toFixed(2)}` : val.toFixed(2)
+              }
+            />
+            <YAxis
+              type="category"
+              dataKey="displayLabel"
+              width={220}
+              tick={{ fontSize: 11, fill: "#334155" }}
+            />
+            <Tooltip content={<ShapTooltip />} />
+            <ReferenceLine x={0} stroke="#475569" strokeWidth={1.5} />
+            <Bar dataKey="shap_value" radius={[0, 4, 4, 0]} barSize={20}>
+              {rows.map((entry) => (
+                <Cell
+                  key={entry.feature}
+                  fill={
+                    entry.shap_value > 0
+                      ? "#EF4444"
+                      : entry.shap_value < 0
+                      ? "#10B981"
+                      : "#94A3B8"
+                  }
+                />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+}

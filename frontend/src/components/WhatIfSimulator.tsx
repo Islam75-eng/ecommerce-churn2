@@ -1,0 +1,406 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, RotateCcw, SlidersHorizontal } from "lucide-react";
+import {
+  simulateCustomer,
+  type CustomerRfmDetail,
+  type SimulateRequest,
+  type SimulateResponse,
+} from "@/lib/api";
+import { formatGBP, formatPercent } from "@/lib/formatters";
+import { SegmentBadge } from "@/components/SegmentBadge";
+
+interface WhatIfSimulatorProps {
+  customerId: string;
+  rfm: CustomerRfmDetail;
+}
+
+interface SimValues {
+  recency: number;
+  frequency: number;
+  monetary: number;
+  avg_order_value: number;
+  total_items: number;
+  unique_products: number;
+}
+
+function initialValues(rfm: CustomerRfmDetail): SimValues {
+  return {
+    recency: Math.round(rfm.recency * 10) / 10,
+    frequency: rfm.frequency,
+    monetary: Math.round(rfm.monetary * 100) / 100,
+    avg_order_value: Math.round(rfm.avg_order_value * 100) / 100,
+    total_items: rfm.total_items,
+    unique_products: rfm.unique_products,
+  };
+}
+
+export function WhatIfSimulator({ customerId, rfm }: WhatIfSimulatorProps) {
+  const baseline = useMemo(() => initialValues(rfm), [rfm]);
+  const [values, setValues] = useState<SimValues>(baseline);
+  const [result, setResult] = useState<SimulateResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const bounds = useMemo(
+    () => ({
+      recencyMax: Math.max(365, Math.ceil(rfm.recency * 1.25)),
+      frequencyMax: Math.max(100, Math.ceil(rfm.frequency * 2)),
+      monetaryMax: Math.max(5000, Math.ceil(rfm.monetary * 2)),
+      aovMax: Math.max(1000, Math.ceil(rfm.avg_order_value * 2)),
+      itemsMax: Math.max(1000, Math.ceil(rfm.total_items * 2)),
+      productsMax: Math.max(250, Math.ceil(rfm.unique_products * 2)),
+    }),
+    [rfm]
+  );
+
+  useEffect(() => {
+    setValues(baseline);
+  }, [baseline]);
+
+  useEffect(() => {
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+    }
+    const controller = new AbortController();
+
+    debounceRef.current = setTimeout(async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const payload: SimulateRequest = {
+          recency: values.recency,
+          tenure: rfm.tenure,
+          frequency: values.frequency,
+          monetary: values.monetary,
+          avg_order_value: values.avg_order_value,
+          total_items: values.total_items,
+          unique_products: values.unique_products,
+        };
+        const res = await simulateCustomer(customerId, payload, controller.signal);
+        setResult(res);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        setError(
+          err instanceof Error ? err.message : "Failed to run simulation."
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }, 300);
+
+    return () => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
+      controller.abort();
+    };
+  }, [customerId, rfm.tenure, values]);
+
+  const handleChange = (key: keyof SimValues, rawVal: number, isInt: boolean) => {
+    if (Number.isNaN(rawVal)) {
+      return;
+    }
+    const minVal = key === "frequency" ? 1 : 0;
+    const clamped = Math.max(minVal, isInt ? Math.round(rawVal) : rawVal);
+    setValues((prev) => ({ ...prev, [key]: clamped }));
+  };
+
+  const handleReset = () => {
+    setValues(baseline);
+  };
+
+  const controls: Array<{
+    key: keyof SimValues;
+    label: string;
+    min: number;
+    max: number;
+    step: number;
+    unit?: string;
+    isInt: boolean;
+  }> = [
+    {
+      key: "recency",
+      label: "Recency (Days Since Purchase)",
+      min: 0,
+      max: bounds.recencyMax,
+      step: 1,
+      unit: "days",
+      isInt: false,
+    },
+    {
+      key: "frequency",
+      label: "Frequency (Total Orders)",
+      min: 1,
+      max: bounds.frequencyMax,
+      step: 1,
+      unit: "orders",
+      isInt: true,
+    },
+    {
+      key: "monetary",
+      label: "Monetary (Historical Spend)",
+      min: 0,
+      max: bounds.monetaryMax,
+      step: 10,
+      unit: "£",
+      isInt: false,
+    },
+    {
+      key: "avg_order_value",
+      label: "Average Order Value",
+      min: 0,
+      max: bounds.aovMax,
+      step: 5,
+      unit: "£",
+      isInt: false,
+    },
+    {
+      key: "total_items",
+      label: "Total Units Purchased",
+      min: 0,
+      max: bounds.itemsMax,
+      step: 1,
+      unit: "units",
+      isInt: true,
+    },
+    {
+      key: "unique_products",
+      label: "Unique Products Bought",
+      min: 0,
+      max: bounds.productsMax,
+      step: 1,
+      unit: "SKUs",
+      isInt: true,
+    },
+  ];
+
+  const churnDiff = result?.deltas.churn_probability_diff ?? 0;
+  const clvDiff = result?.deltas.predicted_clv_diff ?? 0;
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+          </div>
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">
+              Interactive What-If Retention Simulator
+            </h2>
+            <p className="text-xs text-slate-500">
+              Adjust behavioral levers to simulate live Random Forest churn and
+              XGBoost CLV impacts.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleReset}
+          className="inline-flex items-center gap-1.5 self-start rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+        >
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          Reset to Actual
+        </button>
+      </div>
+
+      <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Sliders */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+          {controls.map((ctrl) => (
+            <div
+              key={ctrl.key}
+              className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor={`sim-${ctrl.key}`}
+                  className="text-xs font-medium text-slate-700"
+                >
+                  {ctrl.label}
+                </label>
+                <div className="flex items-center gap-1">
+                  {ctrl.unit === "£" && (
+                    <span className="text-xs text-slate-500">£</span>
+                  )}
+                  <input
+                    id={`sim-${ctrl.key}`}
+                    type="number"
+                    min={ctrl.min}
+                    max={ctrl.max}
+                    step={ctrl.step}
+                    value={values[ctrl.key]}
+                    onChange={(e) =>
+                      handleChange(ctrl.key, Number(e.target.value), ctrl.isInt)
+                    }
+                    className="w-24 rounded-md border border-slate-300 bg-white px-2 py-1 text-right text-xs font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  />
+                </div>
+              </div>
+              <input
+                type="range"
+                aria-label={`${ctrl.label} slider`}
+                min={ctrl.min}
+                max={ctrl.max}
+                step={ctrl.step}
+                value={Math.min(ctrl.max, values[ctrl.key])}
+                onChange={(e) =>
+                  handleChange(ctrl.key, Number(e.target.value), ctrl.isInt)
+                }
+                className="mt-2.5 w-full accent-indigo-600 cursor-pointer"
+              />
+              <div className="mt-1 flex justify-between text-[10px] text-slate-400 tabular-nums">
+                <span>{ctrl.min}</span>
+                <span>{ctrl.max}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Before vs After panel */}
+        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-4 lg:col-span-5">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Before vs. After Simulation
+              </span>
+              {loading && (
+                <span className="text-xs font-medium text-indigo-600">
+                  Scoring…
+                </span>
+              )}
+            </div>
+
+            {error && (
+              <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                {error}
+              </div>
+            )}
+
+            {result ? (
+              <div className="mt-4 space-y-4">
+                {/* Segment Transition */}
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
+                  <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                    Quadrant Segment
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <SegmentBadge segment={result.original.segment} />
+                    <ArrowRight
+                      className="h-4 w-4 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <SegmentBadge segment={result.simulated.segment} />
+                    {result.deltas.segment_changed && (
+                      <span className="ml-auto rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                        Segment Shifted
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Churn Probability */}
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-slate-500">
+                      90-Day Churn Probability
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
+                        churnDiff < 0
+                          ? "bg-emerald-50 text-emerald-700"
+                          : churnDiff > 0
+                          ? "bg-red-50 text-red-700"
+                          : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {churnDiff > 0 ? "+" : ""}
+                      {(churnDiff * 100).toFixed(1)} pts
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-2.5 tabular-nums">
+                    <span className="text-sm text-slate-500 line-through">
+                      {formatPercent(result.original.churn_probability)}
+                    </span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <span className="text-xl font-bold text-slate-900">
+                      {formatPercent(result.simulated.churn_probability)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Predicted CLV */}
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-slate-500">
+                      Predicted 90-Day CLV
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
+                        clvDiff > 0
+                          ? "bg-emerald-50 text-emerald-700"
+                          : clvDiff < 0
+                          ? "bg-red-50 text-red-700"
+                          : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {clvDiff > 0 ? "+" : ""}
+                      {formatGBP(clvDiff)}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-2.5 tabular-nums">
+                    <span className="text-sm text-slate-500 line-through">
+                      {formatGBP(result.original.predicted_clv)}
+                    </span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <span className="text-xl font-bold text-slate-900">
+                      {formatGBP(result.simulated.predicted_clv)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Revenue at Risk */}
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
+                  <div className="text-xs font-medium text-slate-500">
+                    Weighted Revenue at Risk
+                  </div>
+                  <div className="mt-1.5 flex items-baseline gap-2.5 tabular-nums">
+                    <span className="text-sm text-slate-500">
+                      {formatGBP(result.original.revenue_at_risk)}
+                    </span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <span className="text-lg font-semibold text-slate-900">
+                      {formatGBP(result.simulated.revenue_at_risk)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-3 animate-pulse">
+                <div className="h-16 rounded-lg bg-slate-200" />
+                <div className="h-20 rounded-lg bg-slate-200" />
+                <div className="h-20 rounded-lg bg-slate-200" />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
