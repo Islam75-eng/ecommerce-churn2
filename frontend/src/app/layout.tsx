@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { Sidebar } from "@/components/Sidebar";
+import { SidebarShell } from "@/components/Sidebar";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -27,12 +27,7 @@ export default function RootLayout({
       className={`${plusJakartaSans.variable} ${plusJakartaSans.className}`}
     >
       <body className="bg-[#F4F3EF] text-[#141414] antialiased">
-        <Sidebar />
-        <main className="min-h-screen lg:pl-[280px]">
-          <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
-            {children}
-          </div>
-        </main>
+        <SidebarShell>{children}</SidebarShell>
       </body>
     </html>
   );
