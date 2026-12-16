@@ -256,7 +256,7 @@ export default function ExecutiveOverviewPage() {
               </div>
             </div>
             <div className="mt-5 h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height="100%" debounce={220}>
                 <BarChart
                   data={data.segments}
                   margin={{ top: 10, right: 16, bottom: 8, left: 4 }}

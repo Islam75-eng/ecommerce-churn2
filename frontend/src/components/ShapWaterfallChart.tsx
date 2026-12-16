@@ -87,7 +87,9 @@ function ShapTooltip({
   );
 }
 
-export function ShapWaterfallChart({ shap }: ShapWaterfallChartProps) {
+export const ShapWaterfallChart = React.memo(function ShapWaterfallChart({
+  shap,
+}: ShapWaterfallChartProps) {
   const rows: ChartRow[] = useMemo(() => {
     return shap.contributions.map((c) => {
       const formattedValue = formatFeatureValue(c.feature, c.value);
@@ -132,7 +134,7 @@ export function ShapWaterfallChart({ shap }: ShapWaterfallChartProps) {
       </div>
 
       <div className="mt-5 h-72 w-full">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" debounce={220}>
           <BarChart
             data={rows}
             layout="vertical"
@@ -189,4 +191,4 @@ export function ShapWaterfallChart({ shap }: ShapWaterfallChartProps) {
       </div>
     </div>
   );
-}
+});

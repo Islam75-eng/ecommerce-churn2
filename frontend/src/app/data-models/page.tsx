@@ -439,7 +439,7 @@ export default function DataModelsPage() {
               </div>
 
               <div className="mt-5 h-72 w-full">
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer width="100%" height="100%" debounce={220}>
                   <BarChart
                     data={chartData}
                     margin={{ top: 10, right: 16, bottom: 8, left: 0 }}

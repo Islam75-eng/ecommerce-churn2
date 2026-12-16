@@ -77,7 +77,10 @@ function ScatterTooltip({
   );
 }
 
-export function RiskValueScatter({ data, clvThreshold }: RiskValueScatterProps) {
+export const RiskValueScatter = React.memo(function RiskValueScatter({
+  data,
+  clvThreshold,
+}: RiskValueScatterProps) {
   const router = useRouter();
 
   const { maxClv, p99Clv, needsZoomDefault } = useMemo(() => {
@@ -197,7 +200,7 @@ export function RiskValueScatter({ data, clvThreshold }: RiskValueScatterProps) 
             No customer prediction points available.
           </div>
         ) : (
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" debounce={220}>
             <ScatterChart margin={{ top: 16, right: 20, bottom: 20, left: 10 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#F0EFEA" />
               <XAxis
@@ -280,4 +283,4 @@ export function RiskValueScatter({ data, clvThreshold }: RiskValueScatterProps) 
       </div>
     </div>
   );
-}
+});

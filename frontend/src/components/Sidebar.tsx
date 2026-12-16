@@ -88,7 +88,7 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
                 setMobileOpen(false);
               }
             }}
-            className={`group relative flex items-center rounded-2xl text-sm font-medium transition-colors ${
+            className={`group relative flex items-center rounded-2xl text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
               isCollapsed
                 ? "mx-auto h-11 w-11 justify-center px-0"
                 : "gap-3 px-3.5 py-2.5"
@@ -137,7 +137,7 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
     <>
       {/* Desktop persistent floating obsidian rail */}
       <aside
-        className={`hidden lg:fixed lg:inset-y-3 lg:left-3 lg:z-30 lg:flex lg:flex-col lg:overflow-visible lg:rounded-[24px] lg:bg-[#000000] lg:text-white lg:shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-all duration-300 ease-in-out ${
+        className={`hidden lg:fixed lg:inset-y-3 lg:left-3 lg:z-30 lg:flex lg:flex-col lg:overflow-visible lg:rounded-[24px] lg:bg-[#000000] lg:text-white lg:shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-[width] duration-200 ease-out ${
           collapsed ? "lg:w-[76px] lg:px-3 lg:py-4" : "lg:w-64 lg:p-4"
         }`}
       >
@@ -199,7 +199,7 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
         onToggleCollapse={() => setCollapsed((prev) => !prev)}
       />
       <main
-        className={`min-h-screen transition-[padding] duration-300 ease-in-out ${
+        className={`min-h-screen transition-[padding] duration-200 ease-out ${
           collapsed ? "lg:pl-[100px]" : "lg:pl-[280px]"
         }`}
       >
