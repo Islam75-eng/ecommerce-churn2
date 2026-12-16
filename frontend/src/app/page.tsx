@@ -221,7 +221,7 @@ export default function ExecutiveOverviewPage() {
       {loading && !data ? (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="h-[360px] rounded-[24px] border border-[#ECEAE4] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] animate-pulse lg:col-span-8" />
-          <div className="h-[360px] rounded-[24px] bg-[#121212] p-6 shadow-[0_8px_28px_rgba(0,0,0,0.12)] animate-pulse lg:col-span-4" />
+          <div className="h-[360px] rounded-[24px] bg-[#000000] p-6 shadow-[0_8px_28px_rgba(0,0,0,0.12)] animate-pulse lg:col-span-4" />
         </div>
       ) : data ? (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -295,7 +295,7 @@ export default function ExecutiveOverviewPage() {
           </div>
 
           {/* Signature Dark Obsidian Retention Health Ring Card */}
-          <div className="flex flex-col justify-between rounded-[24px] bg-[#121212] p-6 text-white shadow-[0_8px_28px_rgba(0,0,0,0.12)] lg:col-span-4">
+          <div className="flex flex-col justify-between rounded-[24px] bg-[#000000] p-6 text-white shadow-[0_8px_28px_rgba(0,0,0,0.12)] lg:col-span-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold tracking-tight text-white">

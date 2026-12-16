@@ -94,7 +94,7 @@ export default function Customer360Page({
         <div className="h-8 w-52 rounded-full bg-[#E8E6DF]" />
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="h-56 rounded-[24px] border border-[#ECEAE4] bg-white lg:col-span-8" />
-          <div className="h-56 rounded-[24px] bg-[#121212] lg:col-span-4" />
+          <div className="h-56 rounded-[24px] bg-[#000000] lg:col-span-4" />
         </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 xl:grid-cols-7">
           {Array.from({ length: 7 }).map((_, i) => (
@@ -265,7 +265,7 @@ export default function Customer360Page({
         </div>
 
         {/* Signature Dark Obsidian Churn Risk Gauge Card */}
-        <div className="flex flex-col justify-between rounded-[24px] bg-[#121212] p-6 text-white shadow-[0_8px_28px_rgba(0,0,0,0.12)] lg:col-span-4">
+        <div className="flex flex-col justify-between rounded-[24px] bg-[#000000] p-6 text-white shadow-[0_8px_28px_rgba(0,0,0,0.12)] lg:col-span-4">
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="text-sm font-bold tracking-tight text-white">

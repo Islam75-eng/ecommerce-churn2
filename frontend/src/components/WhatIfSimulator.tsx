@@ -265,7 +265,7 @@ export function WhatIfSimulator({ customerId, rfm }: WhatIfSimulatorProps) {
         </div>
 
         {/* Before vs After panel — Dark Obsidian Spotlight */}
-        <div className="flex flex-col justify-between rounded-[24px] bg-[#121212] p-5 text-white shadow-[0_8px_28px_rgba(0,0,0,0.12)] lg:col-span-5">
+        <div className="flex flex-col justify-between rounded-[24px] bg-[#000000] p-5 text-white shadow-[0_8px_28px_rgba(0,0,0,0.12)] lg:col-span-5">
           <div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#8E8E93]">

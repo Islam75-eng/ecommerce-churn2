@@ -41,7 +41,7 @@ function BrandHeader({ collapsed = false }: { collapsed?: boolean }) {
         collapsed ? "justify-center px-0" : "gap-3 px-1"
       }`}
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#121212] shadow-sm">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#000000] shadow-sm">
         <Activity className="h-5 w-5" aria-hidden="true" />
       </div>
       {!collapsed && (
@@ -106,7 +106,7 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
             />
             {!isCollapsed && <span className="truncate">{item.label}</span>}
             {isCollapsed && (
-              <span className="pointer-events-none absolute left-full z-50 ml-3 hidden whitespace-nowrap rounded-xl border border-[#262626] bg-[#121212] px-3 py-1.5 text-xs font-medium text-white shadow-lg group-hover:block">
+              <span className="pointer-events-none absolute left-full z-50 ml-3 hidden whitespace-nowrap rounded-xl border border-[#262626] bg-[#000000] px-3 py-1.5 text-xs font-medium text-white shadow-lg group-hover:block">
                 {item.label}
               </span>
             )}
@@ -137,7 +137,7 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
     <>
       {/* Desktop persistent floating obsidian rail */}
       <aside
-        className={`hidden lg:fixed lg:inset-y-3 lg:left-3 lg:z-30 lg:flex lg:flex-col lg:overflow-visible lg:rounded-[24px] lg:bg-[#121212] lg:text-white lg:shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-all duration-300 ease-in-out ${
+        className={`hidden lg:fixed lg:inset-y-3 lg:left-3 lg:z-30 lg:flex lg:flex-col lg:overflow-visible lg:rounded-[24px] lg:bg-[#000000] lg:text-white lg:shadow-[0_8px_28px_rgba(0,0,0,0.14)] transition-all duration-300 ease-in-out ${
           collapsed ? "lg:w-[76px] lg:px-3 lg:py-4" : "lg:w-64 lg:p-4"
         }`}
       >
@@ -148,7 +148,7 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
 
       {/* Mobile header bar */}
       <header className="sticky top-0 z-30 px-3 pt-3 lg:hidden">
-        <div className="flex items-center justify-between rounded-[20px] bg-[#121212] px-4 py-3 text-white shadow-[0_4px_16px_rgba(0,0,0,0.12)]">
+        <div className="flex items-center justify-between rounded-[20px] bg-[#000000] px-4 py-3 text-white shadow-[0_4px_16px_rgba(0,0,0,0.12)]">
           <BrandHeader />
           <button
             type="button"
@@ -168,7 +168,7 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
             className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="fixed inset-y-3 left-3 flex w-64 flex-col rounded-[24px] bg-[#121212] p-4 text-white shadow-2xl">
+          <div className="fixed inset-y-3 left-3 flex w-64 flex-col rounded-[24px] bg-[#000000] p-4 text-white shadow-2xl">
             <div className="flex items-center justify-between">
               <BrandHeader />
               <button
