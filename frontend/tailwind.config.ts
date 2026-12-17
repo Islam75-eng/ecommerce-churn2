@@ -15,7 +15,7 @@ const config: Config = {
         canvas: "#F7F8FA",
         surface: "#FFFFFF",
         recessed: "#F8F9FB",
-        rail: "#000000",
+        rail: "#D5DCE8",
         obsidian: "#111827",
         ink: "#111827",
         silver: "#4B5563",

@@ -45,10 +45,10 @@ function BrandHeader({ collapsed = false }: { collapsed?: boolean }) {
       <BrandLogo />
       {!collapsed && (
         <div className="min-w-0">
-          <div className="truncate text-[15px] font-semibold tracking-tight text-[#F5F7FA]">
+          <div className="truncate text-[15px] font-semibold tracking-tight text-[#111827]">
             RetentionIQ
           </div>
-          <div className="truncate text-[11px] font-medium text-[#687082]">
+          <div className="truncate text-[11px] font-medium text-[#475569]">
             Revenue &amp; Churn AI
           </div>
         </div>
@@ -87,27 +87,27 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
                 setMobileOpen(false);
               }
             }}
-            className={`group relative flex items-center rounded-xl text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${
+            className={`group relative flex items-center rounded-xl text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111827]/25 ${
               isCollapsed
                 ? "mx-auto h-11 w-11 justify-center px-0"
                 : "gap-3 px-3.5 py-2.5"
             } ${
               active
-                ? "border border-white/10 bg-[#1A1D26] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
-                : "border border-transparent text-[#8B93A7] hover:bg-[#141720] hover:text-white"
+                ? "border border-[#CED7E6] bg-[#FFFFFF] text-[#111827] shadow-[0_1px_4px_rgba(15,23,42,0.07)]"
+                : "border border-transparent text-[#334155] hover:bg-white/60 hover:text-[#111827]"
             }`}
           >
             <Icon
               className={`h-4 w-4 shrink-0 transition-colors ${
                 active
-                  ? "text-white"
-                  : "text-[#687082] group-hover:text-[#E6E8EE]"
+                  ? "text-[#111827]"
+                  : "text-[#64748B] group-hover:text-[#111827]"
               }`}
               aria-hidden="true"
             />
             {!isCollapsed && <span className="truncate">{item.label}</span>}
             {isCollapsed && (
-              <span className="pointer-events-none absolute left-full z-50 ml-3 hidden whitespace-nowrap rounded-lg border border-[#222530] bg-[#12141A] px-3 py-1.5 text-xs font-medium text-[#F5F7FA] shadow-2xl group-hover:block">
+              <span className="pointer-events-none absolute left-full z-50 ml-3 hidden whitespace-nowrap rounded-lg border border-[#C4CEDF] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#111827] shadow-lg group-hover:block">
                 {item.label}
               </span>
             )}
@@ -121,7 +121,7 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
     isCollapsed ? (
       <div
         title="90-Day Scoring Window — RFM+ · Random Forest · XGBoost CLV"
-        className="relative mt-auto mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[#222530] bg-[#13161E] text-xs font-semibold tracking-tight text-[#E6E8EE] tabular-nums"
+        className="relative mt-auto mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[#CED7E6] bg-[#FFFFFF] text-xs font-semibold tracking-tight text-[#111827] shadow-[0_1px_2px_rgba(15,23,42,0.04)] tabular-nums"
       >
         90d
         <span
@@ -130,9 +130,9 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
         />
       </div>
     ) : (
-      <div className="mt-auto rounded-xl border border-[#222530] bg-[#13161E] p-3.5 text-xs">
+      <div className="mt-auto rounded-xl border border-[#CED7E6] bg-[#FFFFFF] p-3.5 text-xs shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-medium text-[#E6E8EE]">
+          <span className="font-medium text-[#111827]">
             90-Day Scoring Window
           </span>
           <span
@@ -140,7 +140,7 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
             className="h-2 w-2 shrink-0 rounded-full bg-[#10B981] shadow-[0_0_8px_rgba(16,185,129,0.75)]"
           />
         </div>
-        <p className="mt-1.5 text-[11px] leading-relaxed text-[#687082]">
+        <p className="mt-1.5 text-[11px] leading-relaxed text-[#64748B]">
           RFM+ &middot; Random Forest &middot; XGBoost CLV
         </p>
       </div>
@@ -150,7 +150,7 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
     <>
       {/* Desktop persistent floating obsidian rail */}
       <aside
-        className={`hidden lg:fixed lg:inset-y-3 lg:left-3 lg:z-30 lg:flex lg:flex-col lg:overflow-visible lg:rounded-2xl lg:border lg:border-[#1F232D] lg:bg-[#000000] lg:text-[#F5F7FA] lg:shadow-[0_12px_32px_rgba(15,23,42,0.16)] transition-[width] duration-200 ease-out ${
+        className={`hidden lg:fixed lg:inset-y-3 lg:left-3 lg:z-30 lg:flex lg:flex-col lg:overflow-visible lg:rounded-2xl lg:border lg:border-[#C4CEDF] lg:bg-[#D5DCE8] lg:text-[#111827] lg:shadow-[0_4px_16px_rgba(15,23,42,0.06)] transition-[width] duration-200 ease-out ${
           collapsed ? "lg:w-[76px] lg:px-3 lg:py-4" : "lg:w-64 lg:p-4"
         }`}
       >
@@ -161,13 +161,13 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
 
       {/* Mobile header bar */}
       <header className="sticky top-0 z-30 px-3 pt-3 lg:hidden">
-        <div className="flex items-center justify-between rounded-2xl border border-[#1F232D] bg-[#000000] px-4 py-3 text-[#F5F7FA] shadow-xl">
+        <div className="flex items-center justify-between rounded-2xl border border-[#C4CEDF] bg-[#D5DCE8] px-4 py-3 text-[#111827] shadow-[0_4px_12px_rgba(15,23,42,0.06)]">
           <BrandHeader />
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#282C3A] bg-[#161922] text-[#E6E8EE] transition-colors hover:bg-[#1E222E]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#CED7E6] bg-[#FFFFFF] text-[#111827] transition-colors hover:bg-[#F8F9FB]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -181,14 +181,14 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
             className="fixed inset-0 bg-black/45 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="fixed inset-y-3 left-3 flex w-64 flex-col rounded-2xl border border-[#1F232D] bg-[#000000] p-4 text-[#F5F7FA] shadow-2xl">
+          <div className="fixed inset-y-3 left-3 flex w-64 flex-col rounded-2xl border border-[#C4CEDF] bg-[#D5DCE8] p-4 text-[#111827] shadow-2xl">
             <div className="flex items-center justify-between">
               <BrandHeader />
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation menu"
-                className="rounded-lg p-1.5 text-[#8B93A7] transition-colors hover:bg-[#141720] hover:text-white"
+                className="rounded-lg p-1.5 text-[#475569] transition-colors hover:bg-white/60 hover:text-[#111827]"
               >
                 <X className="h-5 w-5" />
               </button>
