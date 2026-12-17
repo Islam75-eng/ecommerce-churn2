@@ -24,9 +24,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${plusJakartaSans.variable} ${plusJakartaSans.className}`}
+      className={`${plusJakartaSans.variable} ${plusJakartaSans.className}`}
     >
-      <body className="bg-[#090A0D] text-[#F5F7FA] antialiased">
+      <body
+        className="bg-[#F7F8FA] text-[#111827] antialiased"
+        suppressHydrationWarning
+      >
         <SidebarShell>{children}</SidebarShell>
       </body>
     </html>

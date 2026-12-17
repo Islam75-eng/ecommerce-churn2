@@ -150,7 +150,7 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
     <>
       {/* Desktop persistent floating obsidian rail */}
       <aside
-        className={`hidden lg:fixed lg:inset-y-3 lg:left-3 lg:z-30 lg:flex lg:flex-col lg:overflow-visible lg:rounded-2xl lg:border lg:border-[#222530] lg:bg-[#0E1015] lg:text-[#F5F7FA] lg:shadow-[0_16px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.04)] transition-[width] duration-200 ease-out ${
+        className={`hidden lg:fixed lg:inset-y-3 lg:left-3 lg:z-30 lg:flex lg:flex-col lg:overflow-visible lg:rounded-2xl lg:border lg:border-[#1F232D] lg:bg-[#000000] lg:text-[#F5F7FA] lg:shadow-[0_12px_32px_rgba(15,23,42,0.16)] transition-[width] duration-200 ease-out ${
           collapsed ? "lg:w-[76px] lg:px-3 lg:py-4" : "lg:w-64 lg:p-4"
         }`}
       >
@@ -161,7 +161,7 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
 
       {/* Mobile header bar */}
       <header className="sticky top-0 z-30 px-3 pt-3 lg:hidden">
-        <div className="flex items-center justify-between rounded-2xl border border-[#222530] bg-[#0E1015] px-4 py-3 text-[#F5F7FA] shadow-xl">
+        <div className="flex items-center justify-between rounded-2xl border border-[#1F232D] bg-[#000000] px-4 py-3 text-[#F5F7FA] shadow-xl">
           <BrandHeader />
           <button
             type="button"
@@ -178,10 +178,10 @@ export function Sidebar({ collapsed = false, onToggleCollapse }: SidebarProps) {
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/45 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="fixed inset-y-3 left-3 flex w-64 flex-col rounded-2xl border border-[#222530] bg-[#0E1015] p-4 text-[#F5F7FA] shadow-2xl">
+          <div className="fixed inset-y-3 left-3 flex w-64 flex-col rounded-2xl border border-[#1F232D] bg-[#000000] p-4 text-[#F5F7FA] shadow-2xl">
             <div className="flex items-center justify-between">
               <BrandHeader />
               <button

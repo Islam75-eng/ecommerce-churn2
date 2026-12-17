@@ -77,30 +77,30 @@ function SegmentChartTooltip({
     return null;
   }
   return (
-    <div className="rounded-xl border border-[#2A2E3D] bg-[#0E1015]/95 p-3.5 text-xs text-[#F5F7FA] shadow-2xl backdrop-blur-md">
-      <div className="font-semibold text-[#F5F7FA]">{seg.segment}</div>
-      <div className="mt-2.5 space-y-1.5 text-[#9BA3B4] tabular-nums">
+    <div className="rounded-xl border border-[#E5E7EB] bg-white/95 p-3.5 text-xs text-[#111827] shadow-xl backdrop-blur-md">
+      <div className="font-semibold text-[#111827]">{seg.segment}</div>
+      <div className="mt-2.5 space-y-1.5 text-[#6B7280] tabular-nums">
         <div className="flex items-center justify-between gap-5">
           <span>Customers</span>
-          <span className="font-semibold text-[#E6E8EE]">
+          <span className="font-semibold text-[#111827]">
             {formatNumber(seg.customer_count)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-5">
           <span>Revenue at Risk</span>
-          <span className="font-semibold text-[#F45B69]">
+          <span className="font-semibold text-[#E11D48]">
             {formatGBP(seg.revenue_at_risk)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-5">
           <span>Total 90d CLV</span>
-          <span className="font-semibold text-[#F5F7FA]">
+          <span className="font-semibold text-[#111827]">
             {formatGBP(seg.total_clv)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-5">
           <span>Avg Churn Prob</span>
-          <span className="font-semibold text-[#F5F7FA]">
+          <span className="font-semibold text-[#111827]">
             {formatPercentValue(seg.avg_churn_probability)}
           </span>
         </div>
@@ -119,16 +119,16 @@ function OverviewSkeleton() {
     >
       {/* Row 1 Skeleton */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="flex flex-col justify-between rounded-2xl border border-[#222530] bg-[#12141A] p-6 sm:p-7 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] lg:col-span-7">
+        <div className="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(16,24,40,0.04),0_4px_12px_rgba(16,24,40,0.02)] lg:col-span-7">
           <div>
-            <div className="h-4 w-44 animate-pulse rounded-md bg-[#161922]" />
-            <div className="mt-5 h-12 w-60 animate-pulse rounded-lg bg-[#161922]" />
-            <div className="mt-6 h-[5px] w-full animate-pulse rounded-full bg-[#1E212B]" />
-            <div className="mt-2 ml-auto h-3 w-32 animate-pulse rounded-md bg-[#161922]" />
+            <div className="h-4 w-44 animate-pulse rounded-md bg-[#E5E7EB]" />
+            <div className="mt-5 h-12 w-60 animate-pulse rounded-lg bg-[#E5E7EB]" />
+            <div className="mt-6 h-[5px] w-full animate-pulse rounded-full bg-[#EAECF0]" />
+            <div className="mt-2 ml-auto h-3 w-32 animate-pulse rounded-md bg-[#E5E7EB]" />
           </div>
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="h-[68px] animate-pulse rounded-xl border border-[#1E212B] bg-[#0D0F14]" />
-            <div className="h-[68px] animate-pulse rounded-xl border border-[#1E212B] bg-[#0D0F14]" />
+            <div className="h-[68px] animate-pulse rounded-xl border border-[#EAECF0] bg-[#F8F9FB]" />
+            <div className="h-[68px] animate-pulse rounded-xl border border-[#EAECF0] bg-[#F8F9FB]" />
           </div>
         </div>
 
@@ -136,15 +136,15 @@ function OverviewSkeleton() {
           {[0, 1, 2].map((idx) => (
             <div
               key={idx}
-              className="flex flex-1 flex-col justify-between rounded-2xl border border-[#222530] bg-[#12141A] px-5 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+              className="flex flex-1 flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white px-5 py-4 shadow-[0_1px_3px_rgba(16,24,40,0.04),0_4px_12px_rgba(16,24,40,0.02)]"
             >
               <div>
-                <div className="h-3.5 w-32 animate-pulse rounded-md bg-[#161922]" />
-                <div className="mt-2.5 h-7 w-28 animate-pulse rounded-lg bg-[#161922]" />
+                <div className="h-3.5 w-32 animate-pulse rounded-md bg-[#E5E7EB]" />
+                <div className="mt-2.5 h-7 w-28 animate-pulse rounded-lg bg-[#E5E7EB]" />
               </div>
               <div className="mt-3 space-y-2">
-                <div className="h-1 w-full animate-pulse rounded-full bg-[#1E212B]" />
-                <div className="h-3 w-44 animate-pulse rounded-md bg-[#161922]" />
+                <div className="h-1 w-full animate-pulse rounded-full bg-[#EAECF0]" />
+                <div className="h-3 w-44 animate-pulse rounded-md bg-[#E5E7EB]" />
               </div>
             </div>
           ))}
@@ -153,68 +153,68 @@ function OverviewSkeleton() {
 
       {/* Row 2 Skeleton */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="h-[380px] rounded-2xl border border-[#222530] bg-[#12141A] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] lg:col-span-8">
+        <div className="h-[380px] rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_3px_rgba(16,24,40,0.04),0_4px_12px_rgba(16,24,40,0.02)] lg:col-span-8">
           <div className="flex items-start justify-between">
             <div className="space-y-2">
-              <div className="h-4 w-56 animate-pulse rounded-md bg-[#161922]" />
-              <div className="h-3 w-72 animate-pulse rounded-md bg-[#161922]" />
+              <div className="h-4 w-56 animate-pulse rounded-md bg-[#E5E7EB]" />
+              <div className="h-3 w-72 animate-pulse rounded-md bg-[#E5E7EB]" />
             </div>
-            <div className="h-4 w-40 animate-pulse rounded-md bg-[#161922]" />
+            <div className="h-4 w-40 animate-pulse rounded-md bg-[#E5E7EB]" />
           </div>
-          <div className="mt-6 h-72 w-full animate-pulse rounded-xl bg-[#161922]/60" />
+          <div className="mt-6 h-72 w-full animate-pulse rounded-xl bg-[#F1F3F7]" />
         </div>
 
-        <div className="flex h-[380px] flex-col justify-between rounded-2xl border border-[#222530] bg-[#12141A] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] lg:col-span-4">
+        <div className="flex h-[380px] flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_3px_rgba(16,24,40,0.04),0_4px_12px_rgba(16,24,40,0.02)] lg:col-span-4">
           <div className="flex items-start justify-between">
             <div className="space-y-2">
-              <div className="h-4 w-32 animate-pulse rounded-md bg-[#161922]" />
-              <div className="h-3 w-36 animate-pulse rounded-md bg-[#161922]" />
+              <div className="h-4 w-32 animate-pulse rounded-md bg-[#E5E7EB]" />
+              <div className="h-3 w-36 animate-pulse rounded-md bg-[#E5E7EB]" />
             </div>
-            <div className="h-6 w-24 animate-pulse rounded-md bg-[#161922]" />
+            <div className="h-6 w-24 animate-pulse rounded-md bg-[#E5E7EB]" />
           </div>
-          <div className="mx-auto h-44 w-44 animate-pulse rounded-full border-[10px] border-[#1E212B] bg-[#0D0F14]" />
+          <div className="mx-auto h-44 w-44 animate-pulse rounded-full border-[10px] border-[#E5E7EB] bg-[#F8F9FB]" />
           <div className="grid grid-cols-2 gap-3">
-            <div className="h-14 animate-pulse rounded-xl border border-[#1E212B] bg-[#0D0F14]" />
-            <div className="h-14 animate-pulse rounded-xl border border-[#1E212B] bg-[#0D0F14]" />
+            <div className="h-14 animate-pulse rounded-xl border border-[#EAECF0] bg-[#F8F9FB]" />
+            <div className="h-14 animate-pulse rounded-xl border border-[#EAECF0] bg-[#F8F9FB]" />
           </div>
         </div>
       </div>
 
       {/* Row 3 Skeleton */}
       <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-12">
-        <div className="rounded-2xl border border-[#222530] bg-[#12141A] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] xl:col-span-5">
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_3px_rgba(16,24,40,0.04),0_4px_12px_rgba(16,24,40,0.02)] xl:col-span-5">
           <div className="flex items-center justify-between">
             <div className="space-y-2">
-              <div className="h-4 w-40 animate-pulse rounded-md bg-[#161922]" />
-              <div className="h-3 w-56 animate-pulse rounded-md bg-[#161922]" />
+              <div className="h-4 w-40 animate-pulse rounded-md bg-[#E5E7EB]" />
+              <div className="h-3 w-56 animate-pulse rounded-md bg-[#E5E7EB]" />
             </div>
-            <div className="h-7 w-16 animate-pulse rounded-lg bg-[#161922]" />
+            <div className="h-7 w-16 animate-pulse rounded-lg bg-[#E5E7EB]" />
           </div>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {[0, 1, 2, 3].map((idx) => (
               <div
                 key={idx}
-                className="h-28 animate-pulse rounded-xl border border-[#1E212B] bg-[#0D0F14]"
+                className="h-28 animate-pulse rounded-xl border border-[#EAECF0] bg-[#F8F9FB]"
               />
             ))}
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-[#222530] bg-[#12141A] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] xl:col-span-7">
-          <div className="flex items-center justify-between border-b border-[#1E212B] pb-4">
+        <div className="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_3px_rgba(16,24,40,0.04),0_4px_12px_rgba(16,24,40,0.02)] xl:col-span-7">
+          <div className="flex items-center justify-between border-b border-[#EAECF0] pb-4">
             <div className="space-y-2">
-              <div className="h-4 w-44 animate-pulse rounded-md bg-[#161922]" />
-              <div className="h-3 w-64 animate-pulse rounded-md bg-[#161922]" />
+              <div className="h-4 w-44 animate-pulse rounded-md bg-[#E5E7EB]" />
+              <div className="h-3 w-64 animate-pulse rounded-md bg-[#E5E7EB]" />
             </div>
-            <div className="h-7 w-36 animate-pulse rounded-lg bg-[#161922]" />
+            <div className="h-7 w-36 animate-pulse rounded-lg bg-[#E5E7EB]" />
           </div>
-          <div className="my-5 h-36 animate-pulse rounded-xl bg-[#161922]/70" />
-          <div className="h-11 animate-pulse rounded-xl bg-[#161922]" />
+          <div className="my-5 h-36 animate-pulse rounded-xl bg-[#F1F3F7]" />
+          <div className="h-11 animate-pulse rounded-xl bg-[#E5E7EB]" />
         </div>
       </div>
 
       {/* Row 4 Skeleton */}
-      <div className="h-[440px] animate-pulse rounded-2xl border border-[#222530] bg-[#12141A] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]" />
+      <div className="h-[440px] animate-pulse rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_3px_rgba(16,24,40,0.04),0_4px_12px_rgba(16,24,40,0.02)]" />
     </div>
   );
 }
@@ -296,22 +296,22 @@ export default function ExecutiveOverviewPage() {
       {/* Context-First Page Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#F5F7FA] sm:text-[28px]">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#111827] sm:text-[28px]">
             Executive Overview
           </h1>
           {data ? (
-            <p className="mt-1 text-sm text-[#9BA3B4] tabular-nums">
+            <p className="mt-1 text-sm text-[#4B5563] tabular-nums">
               90-Day Forecast Horizon &bull;{" "}
               {formatNumber(data.kpis.total_customers)} Active Profiles &bull;
               High-Value CLV Cutoff {formatGBP(data.kpis.clv_threshold)}
             </p>
           ) : loading ? (
             <div
-              className="mt-2 h-4 w-80 max-w-full animate-pulse rounded-md bg-[#161922]"
+              className="mt-2 h-4 w-80 max-w-full animate-pulse rounded-md bg-[#E5E7EB]"
               aria-hidden="true"
             />
           ) : (
-            <p className="mt-1 text-sm text-[#687082]">
+            <p className="mt-1 text-sm text-[#6B7280]">
               90-Day Forecast Horizon
             </p>
           )}
@@ -320,10 +320,10 @@ export default function ExecutiveOverviewPage() {
           type="button"
           onClick={() => loadData()}
           disabled={loading}
-          className="inline-flex items-center gap-2 self-start rounded-lg border border-[#282C3A] bg-[#161922] px-3.5 py-2 text-sm font-medium text-[#E6E8EE] transition-colors hover:bg-[#1E222E] disabled:opacity-50"
+          className="inline-flex items-center gap-2 self-start rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm font-medium text-[#111827] shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors hover:bg-[#F3F4F6] disabled:opacity-50"
         >
           <RefreshCw
-            className={`h-4 w-4 text-[#9BA3B4] ${loading ? "animate-spin" : ""}`}
+            className={`h-4 w-4 text-[#4B5563] ${loading ? "animate-spin" : ""}`}
             aria-hidden="true"
           />
           Refresh
@@ -332,10 +332,10 @@ export default function ExecutiveOverviewPage() {
 
       {/* Error banner */}
       {error && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-[#F45B69]/30 bg-[#F45B69]/10 p-4 text-sm text-[#FDA4AF] sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="flex flex-col gap-3 rounded-2xl border border-[#FECDD3] bg-[#FFF1F2] p-4 text-sm text-[#9F1239] sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="flex items-start gap-2.5">
             <AlertTriangle
-              className="mt-0.5 h-4 w-4 shrink-0 text-[#F45B69]"
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#E11D48]"
               aria-hidden="true"
             />
             <span>{error}</span>
@@ -343,7 +343,7 @@ export default function ExecutiveOverviewPage() {
           <button
             type="button"
             onClick={() => loadData()}
-            className="self-start rounded-lg bg-[#F45B69] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#E14A58]"
+            className="self-start rounded-lg bg-[#E11D48] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#BE123C]"
           >
             Retry
           </button>
@@ -357,28 +357,28 @@ export default function ExecutiveOverviewPage() {
           {/* Row 1: Asymmetric Luxury Bento KPI Grid (1 Hero + 3 Stacked Secondary) */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Hero KPI Card */}
-            <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#222530] bg-[#12141A] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-7 lg:col-span-7">
+            <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_3px_rgba(16,24,40,0.04),0_4px_12px_rgba(16,24,40,0.02)] sm:p-7 lg:col-span-7">
               {/* Whisper-subtle ambient glow (<= 8% opacity) */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0"
                 style={{
                   background:
-                    "radial-gradient(circle at 12% 14%, rgba(244, 91, 105, 0.075), transparent 52%), radial-gradient(circle at 88% 86%, rgba(16, 185, 129, 0.065), transparent 52%)",
+                    "radial-gradient(circle at 12% 14%, rgba(244, 91, 105, 0.08), transparent 52%), radial-gradient(circle at 88% 86%, rgba(16, 185, 129, 0.08), transparent 52%)",
                 }}
               />
 
               <div className="relative z-10">
-                <p className="text-sm font-medium text-[#9BA3B4]">
+                <p className="text-sm font-medium text-[#4B5563]">
                   Weighted Revenue at Risk
                 </p>
-                <p className="mt-4 text-4xl font-semibold tracking-tight text-[#F5F7FA] tabular-nums sm:text-5xl">
+                <p className="mt-4 text-4xl font-semibold tracking-tight text-[#111827] tabular-nums sm:text-5xl">
                   {formatGBP(data.kpis.total_revenue_at_risk)}
                 </p>
 
                 {/* Live Proportion Micro-Bar (100% real math) */}
                 <div className="mt-6">
-                  <div className="flex h-[5px] w-full gap-1 overflow-hidden rounded-full bg-[#1E212B]">
+                  <div className="flex h-[5px] w-full gap-1 overflow-hidden rounded-full bg-[#EAECF0]">
                     {riskClvRatioPct > 0 && (
                       <div
                         className="h-full rounded-full bg-[#F45B69]"
@@ -392,27 +392,27 @@ export default function ExecutiveOverviewPage() {
                       />
                     )}
                   </div>
-                  <p className="mt-2 text-right text-xs text-[#687082] tabular-nums">
+                  <p className="mt-2 text-right text-xs text-[#6B7280] tabular-nums">
                     {riskClvRatioPct.toFixed(1)}% of 90d CLV at risk
                   </p>
                 </div>
               </div>
 
-              {/* Bottom 2 recessed dark sub-metric tiles */}
+              {/* Bottom 2 recessed sub-metric tiles */}
               <div className="relative z-10 mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-[#1E212B] bg-[#0D0F14]/90 px-4 py-3.5">
-                  <p className="text-xs font-medium text-[#687082]">
+                <div className="rounded-xl border border-[#EAECF0] bg-[#F8F9FB]/90 px-4 py-3.5">
+                  <p className="text-xs font-medium text-[#6B7280]">
                     High-Risk CLV Exposure
                   </p>
-                  <p className="mt-1 text-base font-semibold tracking-tight text-[#F5F7FA] tabular-nums">
+                  <p className="mt-1 text-base font-semibold tracking-tight text-[#111827] tabular-nums">
                     {formatGBP(data.kpis.high_risk_clv_exposure)}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#1E212B] bg-[#0D0F14]/90 px-4 py-3.5">
-                  <p className="text-xs font-medium text-[#687082]">
+                <div className="rounded-xl border border-[#EAECF0] bg-[#F8F9FB]/90 px-4 py-3.5">
+                  <p className="text-xs font-medium text-[#6B7280]">
                     Avg Churn Probability
                   </p>
-                  <p className="mt-1 text-base font-semibold tracking-tight text-[#F5F7FA] tabular-nums">
+                  <p className="mt-1 text-base font-semibold tracking-tight text-[#111827] tabular-nums">
                     {formatPercentValue(data.kpis.avg_churn_probability)}
                   </p>
                 </div>
@@ -422,17 +422,17 @@ export default function ExecutiveOverviewPage() {
             {/* 3 Stacked Precision Secondary Cards */}
             <div className="flex flex-col justify-between gap-4 lg:col-span-5">
               {/* 1. Churn Risk Rate */}
-              <div className="flex flex-1 flex-col justify-between rounded-2xl border border-[#222530] bg-[#12141A] px-5 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+              <div className="flex flex-1 flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white px-5 py-4 shadow-[0_1px_3px_rgba(16,24,40,0.04),0_4px_12px_rgba(16,24,40,0.02)]">
                 <div>
-                  <p className="text-xs font-medium text-[#9BA3B4]">
+                  <p className="text-xs font-medium text-[#4B5563]">
                     Churn Risk Rate
                   </p>
-                  <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#F5F7FA] tabular-nums">
+                  <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#111827] tabular-nums">
                     {formatPercentValue(data.kpis.churn_risk_rate)}
                   </p>
                 </div>
                 <div className="mt-3">
-                  <div className="flex h-1 w-full gap-1 overflow-hidden rounded-full bg-[#1E212B]">
+                  <div className="flex h-1 w-full gap-1 overflow-hidden rounded-full bg-[#EAECF0]">
                     {churnRiskPct > 0 && (
                       <div
                         className="h-full rounded-full bg-[#F45B69]"
@@ -446,7 +446,7 @@ export default function ExecutiveOverviewPage() {
                       />
                     )}
                   </div>
-                  <p className="mt-2 text-xs text-[#687082] tabular-nums">
+                  <p className="mt-2 text-xs text-[#6B7280] tabular-nums">
                     {formatNumber(data.kpis.high_risk_count)} high-risk customers
                     (≥50%)
                   </p>
@@ -454,23 +454,23 @@ export default function ExecutiveOverviewPage() {
               </div>
 
               {/* 2. Total Predicted 90d CLV */}
-              <div className="flex flex-1 flex-col justify-between rounded-2xl border border-[#222530] bg-[#12141A] px-5 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+              <div className="flex flex-1 flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white px-5 py-4 shadow-[0_1px_3px_rgba(16,24,40,0.04),0_4px_12px_rgba(16,24,40,0.02)]">
                 <div>
-                  <p className="text-xs font-medium text-[#9BA3B4]">
+                  <p className="text-xs font-medium text-[#4B5563]">
                     Total Predicted 90d CLV
                   </p>
-                  <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#F5F7FA] tabular-nums">
+                  <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#111827] tabular-nums">
                     {formatGBP(data.kpis.total_predicted_clv)}
                   </p>
                 </div>
                 <div className="mt-3">
-                  <div className="h-1 w-full overflow-hidden rounded-full bg-[#1E212B]">
+                  <div className="h-1 w-full overflow-hidden rounded-full bg-[#EAECF0]">
                     <div
-                      className="h-full rounded-full bg-[#D4D8E2]"
+                      className="h-full rounded-full bg-[#111827]"
                       style={{ width: `${protectedClvRatioPct}%` }}
                     />
                   </div>
-                  <p className="mt-2 text-xs text-[#687082] tabular-nums">
+                  <p className="mt-2 text-xs text-[#6B7280] tabular-nums">
                     90-day portfolio forecast &middot; CLV cutoff{" "}
                     {formatGBP(data.kpis.clv_threshold)}
                   </p>
@@ -478,17 +478,17 @@ export default function ExecutiveOverviewPage() {
               </div>
 
               {/* 3. Total Customers */}
-              <div className="flex flex-1 flex-col justify-between rounded-2xl border border-[#222530] bg-[#12141A] px-5 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+              <div className="flex flex-1 flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white px-5 py-4 shadow-[0_1px_3px_rgba(16,24,40,0.04),0_4px_12px_rgba(16,24,40,0.02)]">
                 <div>
-                  <p className="text-xs font-medium text-[#9BA3B4]">
+                  <p className="text-xs font-medium text-[#4B5563]">
                     Total Customers
                   </p>
-                  <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#F5F7FA] tabular-nums">
+                  <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#111827] tabular-nums">
                     {formatNumber(data.kpis.total_customers)}
                   </p>
                 </div>
                 <div className="mt-3">
-                  <div className="flex h-1 w-full gap-1 overflow-hidden rounded-full bg-[#1E212B]">
+                  <div className="flex h-1 w-full gap-1 overflow-hidden rounded-full bg-[#EAECF0]">
                     {lowRiskSharePct > 0 && (
                       <div
                         className="h-full rounded-full bg-[#10B981]"
@@ -502,7 +502,7 @@ export default function ExecutiveOverviewPage() {
                       />
                     )}
                   </div>
-                  <p className="mt-2 text-xs text-[#687082] tabular-nums">
+                  <p className="mt-2 text-xs text-[#6B7280] tabular-nums">
                     {formatNumber(activeCustomers)} low-risk active &middot;{" "}
                     {formatNumber(data.kpis.high_risk_count)} high-risk
                   </p>
@@ -514,20 +514,20 @@ export default function ExecutiveOverviewPage() {
           {/* Row 2: Segment Count vs Revenue at Risk + Watch-Dial Retention Health */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Segment Count vs. Revenue at Risk Bar Chart */}
-            <div className="rounded-2xl border border-[#222530] bg-[#12141A] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] lg:col-span-8">
+            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_3px_rgba(16,24,40,0.04),0_4px_12px_rgba(16,24,40,0.02)] lg:col-span-8">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <h2 className="text-base font-semibold tracking-tight text-[#F5F7FA]">
+                  <h2 className="text-base font-semibold tracking-tight text-[#111827]">
                     Segment Count vs. Revenue at Risk
                   </h2>
-                  <p className="mt-1 text-xs text-[#687082]">
+                  <p className="mt-1 text-xs text-[#6B7280]">
                     Customer volume against churn-weighted 90-day revenue
                     exposure (£) across all 4 quadrants.
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-4 text-xs text-[#9BA3B4]">
+                <div className="flex flex-wrap items-center gap-4 text-xs text-[#4B5563]">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-sm bg-[#E6E8EE]" />
+                    <span className="h-2.5 w-2.5 rounded-sm bg-[#18181B]" />
                     Customers (Count)
                   </span>
                   <span className="inline-flex items-center gap-1.5">
@@ -545,19 +545,19 @@ export default function ExecutiveOverviewPage() {
                   >
                     <CartesianGrid
                       vertical={false}
-                      stroke="#1E212B"
+                      stroke="#EAECF0"
                       strokeDasharray="3 3"
                     />
                     <XAxis
                       dataKey="segment"
-                      tick={{ fontSize: 11, fill: "#9BA3B4" }}
-                      axisLine={{ stroke: "#222530" }}
+                      tick={{ fontSize: 11, fill: "#4B5563" }}
+                      axisLine={{ stroke: "#E5E7EB" }}
                       tickLine={false}
                       interval={0}
                     />
                     <YAxis
                       yAxisId="left"
-                      tick={{ fontSize: 11, fill: "#9BA3B4" }}
+                      tick={{ fontSize: 11, fill: "#6B7280" }}
                       axisLine={false}
                       tickLine={false}
                       tickFormatter={(v: number) => formatNumber(v)}
@@ -566,21 +566,21 @@ export default function ExecutiveOverviewPage() {
                     <YAxis
                       yAxisId="right"
                       orientation="right"
-                      tick={{ fontSize: 11, fill: "#F45B69" }}
+                      tick={{ fontSize: 11, fill: "#E11D48" }}
                       axisLine={false}
                       tickLine={false}
                       tickFormatter={(v: number) => formatGBPCompact(v)}
                       width={60}
                     />
                     <Tooltip
-                      cursor={{ fill: "rgba(255, 255, 255, 0.03)" }}
+                      cursor={{ fill: "rgba(17, 24, 39, 0.04)" }}
                       content={<SegmentChartTooltip />}
                     />
                     <Bar
                       yAxisId="left"
                       dataKey="customer_count"
                       name="Customers (Count)"
-                      fill="#E6E8EE"
+                      fill="#18181B"
                       radius={[5, 5, 0, 0]}
                       barSize={28}
                       isAnimationActive={false}
@@ -600,17 +600,17 @@ export default function ExecutiveOverviewPage() {
             </div>
 
             {/* Watch-Dial Retention Health Card */}
-            <div className="flex flex-col justify-between rounded-2xl border border-[#222530] bg-[#12141A] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] lg:col-span-4">
+            <div className="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_3px_rgba(16,24,40,0.04),0_4px_12px_rgba(16,24,40,0.02)] lg:col-span-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-semibold tracking-tight text-[#F5F7FA]">
+                  <h2 className="text-base font-semibold tracking-tight text-[#111827]">
                     Retention Health
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#687082]">
+                  <p className="mt-0.5 text-xs text-[#6B7280]">
                     90-day portfolio stability
                   </p>
                 </div>
-                <span className="rounded-md border border-[#F45B69]/25 bg-[#F45B69]/10 px-2 py-0.5 text-[11px] font-medium text-[#FB7185] tabular-nums whitespace-nowrap">
+                <span className="rounded-md border border-[#FECDD3] bg-[#FFF1F2] px-2 py-0.5 text-[11px] font-medium text-[#BE123C] tabular-nums whitespace-nowrap">
                   {formatPercentValue(data.kpis.churn_risk_rate, 1)} churn risk
                 </span>
               </div>
@@ -648,7 +648,7 @@ export default function ExecutiveOverviewPage() {
                           dy="0"
                           stdDeviation="3.5"
                           floodColor="#10B981"
-                          floodOpacity="0.45"
+                          floodOpacity="0.25"
                         />
                       </filter>
                     </defs>
@@ -659,7 +659,7 @@ export default function ExecutiveOverviewPage() {
                       cy="100"
                       r="86"
                       fill="none"
-                      stroke="#1E212B"
+                      stroke="#E5E7EB"
                       strokeWidth="1"
                     />
 
@@ -671,7 +671,7 @@ export default function ExecutiveOverviewPage() {
                         y1={tick.y1}
                         x2={tick.x2}
                         y2={tick.y2}
-                        stroke={tick.major ? "#3B4154" : "#242836"}
+                        stroke={tick.major ? "#9CA3AF" : "#D1D5DB"}
                         strokeWidth={tick.major ? "1.5" : "1"}
                         strokeLinecap="round"
                       />
@@ -683,7 +683,7 @@ export default function ExecutiveOverviewPage() {
                       cy="100"
                       r={DIAL_RADIUS}
                       fill="none"
-                      stroke="#1E212B"
+                      stroke="#EAECF0"
                       strokeWidth="10"
                     />
 
@@ -706,38 +706,38 @@ export default function ExecutiveOverviewPage() {
                   </svg>
 
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-3xl font-semibold tracking-tight text-[#F5F7FA] tabular-nums">
+                    <span className="text-3xl font-semibold tracking-tight text-[#111827] tabular-nums">
                       {retentionRate.toFixed(1)}%
                     </span>
-                    <span className="mt-0.5 text-xs font-medium text-[#9BA3B4]">
+                    <span className="mt-0.5 text-xs font-medium text-[#6B7280]">
                       Retention Rate
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Bottom 2 recessed dark stat boxes */}
+              {/* Bottom 2 recessed stat boxes */}
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-[#1E212B] bg-[#0D0F14] px-3.5 py-3">
+                <div className="rounded-xl border border-[#EAECF0] bg-[#F8F9FB] px-3.5 py-3">
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-[#10B981] shadow-[0_0_6px_rgba(16,185,129,0.75)]" />
-                    <span className="text-lg font-semibold tracking-tight text-[#F5F7FA] tabular-nums">
+                    <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+                    <span className="text-lg font-semibold tracking-tight text-[#111827] tabular-nums">
                       {formatNumber(activeCustomers)}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#687082]">
+                  <p className="mt-1 text-[11px] text-[#6B7280]">
                     Active / Low Risk
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#1E212B] bg-[#0D0F14] px-3.5 py-3">
+                <div className="rounded-xl border border-[#EAECF0] bg-[#F8F9FB] px-3.5 py-3">
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-[#F45B69] shadow-[0_0_6px_rgba(244,91,105,0.75)]" />
-                    <span className="text-lg font-semibold tracking-tight text-[#F5F7FA] tabular-nums">
+                    <span className="h-2 w-2 rounded-full bg-[#F45B69]" />
+                    <span className="text-lg font-semibold tracking-tight text-[#111827] tabular-nums">
                       {formatNumber(data.kpis.high_risk_count)}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#687082]">
+                  <p className="mt-1 text-[11px] text-[#6B7280]">
                     High-Risk (≥50%)
                   </p>
                 </div>
@@ -748,19 +748,19 @@ export default function ExecutiveOverviewPage() {
           {/* Row 3: Retention Segments (2x2 Tiles) + Top 5 VIPs at Risk */}
           <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-12">
             {/* Retention Segments 2x2 Grid */}
-            <div className="rounded-2xl border border-[#222530] bg-[#12141A] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] xl:col-span-5">
+            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-[0_1px_3px_rgba(16,24,40,0.04),0_4px_12px_rgba(16,24,40,0.02)] xl:col-span-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-semibold tracking-tight text-[#F5F7FA]">
+                  <h2 className="text-base font-semibold tracking-tight text-[#111827]">
                     Retention Segments
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#687082]">
+                  <p className="mt-0.5 text-xs text-[#6B7280]">
                     Click any quadrant to filter the Action Center.
                   </p>
                 </div>
                 <Link
                   href="/customers"
-                  className="shrink-0 rounded-lg border border-[#282C3A] bg-[#161922] px-3 py-1.5 text-xs font-medium text-[#E6E8EE] transition-colors hover:bg-[#1E222E]"
+                  className="shrink-0 rounded-lg border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-1.5 text-xs font-medium text-[#111827] transition-colors hover:bg-[#F1F3F7]"
                 >
                   View all
                 </Link>
@@ -775,13 +775,13 @@ export default function ExecutiveOverviewPage() {
                     <Link
                       key={seg.segment}
                       href={`/customers?segment=${encodeURIComponent(seg.segment)}`}
-                      className="group flex flex-col justify-between rounded-xl border border-[#1E212B] bg-[#0D0F14] p-4 transition-colors hover:border-[#2E3344] hover:bg-[#141720]"
+                      className="group flex flex-col justify-between rounded-xl border border-[#EAECF0] bg-[#F8F9FB] p-4 transition-colors hover:border-[#D0D5DD] hover:bg-[#F3F4F6]"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="text-sm font-semibold text-[#F5F7FA]">
+                        <span className="text-sm font-semibold text-[#111827]">
                           {seg.segment}
                         </span>
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#222530] bg-[#12141A]">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-white">
                           <span
                             className={`h-2 w-2 rounded-full ${meta.dotClass}`}
                           />
@@ -789,30 +789,30 @@ export default function ExecutiveOverviewPage() {
                       </div>
 
                       <div className="mt-3 space-y-1 text-xs tabular-nums">
-                        <p className="font-medium text-[#E6E8EE]">
+                        <p className="font-medium text-[#1F2937]">
                           {formatNumber(seg.customer_count)} customers
                         </p>
-                        <p className="text-[#9BA3B4]">
+                        <p className="text-[#4B5563]">
                           {formatGBP(seg.total_clv)} CLV
                         </p>
                         <p
                           className={
                             seg.revenue_at_risk > 0
-                              ? "text-[#FB7185]"
-                              : "text-[#687082]"
+                              ? "text-[#E11D48]"
+                              : "text-[#6B7280]"
                           }
                         >
                           {formatGBP(seg.revenue_at_risk)} Risk
                         </p>
                       </div>
 
-                      <div className="mt-3 flex items-center justify-between border-t border-[#1E212B]/80 pt-2.5 text-[11px] text-[#687082] tabular-nums">
+                      <div className="mt-3 flex items-center justify-between border-t border-[#EAECF0] pt-2.5 text-[11px] text-[#6B7280] tabular-nums">
                         <span>
                           Avg churn{" "}
                           {formatPercentValue(seg.avg_churn_probability, 1)}
                         </span>
                         <ArrowRight
-                          className="h-3.5 w-3.5 text-[#687082] transition-transform group-hover:translate-x-0.5 group-hover:text-[#F5F7FA]"
+                          className="h-3.5 w-3.5 text-[#6B7280] transition-transform group-hover:translate-x-0.5 group-hover:text-[#111827]"
                           aria-hidden="true"
                         />
                       </div>
@@ -823,20 +823,20 @@ export default function ExecutiveOverviewPage() {
             </div>
 
             {/* Priority Action Table / Status Card: Top 5 VIPs at Risk */}
-            <div className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#222530] bg-[#12141A] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] xl:col-span-7">
-              <div className="flex flex-col gap-3 border-b border-[#1E212B] px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-[0_1px_3px_rgba(16,24,40,0.04),0_4px_12px_rgba(16,24,40,0.02)] xl:col-span-7">
+              <div className="flex flex-col gap-3 border-b border-[#EAECF0] px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="text-base font-semibold tracking-tight text-[#F5F7FA]">
+                  <h2 className="text-base font-semibold tracking-tight text-[#111827]">
                     Top 5 VIPs at Risk
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#687082] tabular-nums">
+                  <p className="mt-0.5 text-xs text-[#6B7280] tabular-nums">
                     High-CLV customers (≥ {formatGBP(data.kpis.clv_threshold)})
                     with churn probability ≥ 50%, ranked by revenue at risk.
                   </p>
                 </div>
                 <Link
                   href="/customers?segment=VIPs%20at%20Risk"
-                  className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-[#282C3A] bg-[#161922] px-3 py-1.5 text-xs font-medium text-[#E6E8EE] transition-colors hover:bg-[#1E222E]"
+                  className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-1.5 text-xs font-medium text-[#111827] transition-colors hover:bg-[#F1F3F7]"
                 >
                   View all in Action Center
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -845,17 +845,17 @@ export default function ExecutiveOverviewPage() {
 
               {data.top_vips_at_risk.length === 0 ? (
                 <div className="flex flex-1 flex-col justify-between p-6">
-                  <div className="rounded-xl border border-[#10B981]/25 bg-[#10B981]/[0.06] p-5">
+                  <div className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-5">
                     <div className="flex items-start gap-3">
                       <CheckCircle2
                         className="mt-0.5 h-5 w-5 shrink-0 text-[#10B981]"
                         aria-hidden="true"
                       />
                       <div>
-                        <p className="text-sm font-semibold text-[#F5F7FA]">
+                        <p className="text-sm font-semibold text-[#065F46]">
                           No VIPs currently at risk
                         </p>
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#9BA3B4] tabular-nums">
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#047857] tabular-nums">
                           All customers with projected 90-day CLV above{" "}
                           {formatGBP(data.kpis.clv_threshold)} currently
                           maintain churn risk below 50% (Champions).
@@ -866,7 +866,7 @@ export default function ExecutiveOverviewPage() {
 
                   <Link
                     href="/customers?sort_by=revenue_at_risk&sort_order=desc"
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#F5F7FA] px-4 py-3 text-sm font-semibold text-[#090A0D] transition-colors hover:bg-white"
+                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#111827] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1F2937]"
                   >
                     View Highest Revenue at Risk
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -874,8 +874,8 @@ export default function ExecutiveOverviewPage() {
                 </div>
               ) : (
                 <div className="flex-1 overflow-x-auto">
-                  <table className="min-w-full divide-y divide-[#1E212B] text-sm">
-                    <thead className="bg-[#0D0F14] text-left text-[11px] font-semibold uppercase tracking-wider text-[#687082]">
+                  <table className="min-w-full divide-y divide-[#EAECF0] text-sm">
+                    <thead className="bg-[#F8F9FB] text-left text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
                       <tr>
                         <th className="px-6 py-3.5">Customer ID</th>
                         <th className="px-4 py-3.5">Churn Risk</th>
@@ -891,37 +891,37 @@ export default function ExecutiveOverviewPage() {
                         <th className="px-6 py-3.5 text-right">Profile</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1E212B] bg-[#12141A]">
+                    <tbody className="divide-y divide-[#EAECF0] bg-white">
                       {data.top_vips_at_risk.map((vip) => (
                         <tr
                           key={vip.customer_id}
-                          className="transition-colors hover:bg-[#161922]"
+                          className="transition-colors hover:bg-[#F8F9FB]"
                         >
-                          <td className="px-6 py-3.5 font-semibold text-[#F5F7FA] tabular-nums">
+                          <td className="px-6 py-3.5 font-semibold text-[#111827] tabular-nums">
                             #{vip.customer_id}
                           </td>
-                          <td className="px-4 py-3.5 font-semibold text-[#F45B69] tabular-nums">
+                          <td className="px-4 py-3.5 font-semibold text-[#E11D48] tabular-nums">
                             {formatPercent(vip.churn_probability)}
                           </td>
-                          <td className="px-4 py-3.5 text-right text-[#E6E8EE] tabular-nums">
+                          <td className="px-4 py-3.5 text-right text-[#1F2937] tabular-nums">
                             {formatGBP(vip.predicted_clv)}
                           </td>
-                          <td className="px-4 py-3.5 text-right font-semibold text-[#F5F7FA] tabular-nums">
+                          <td className="px-4 py-3.5 text-right font-semibold text-[#111827] tabular-nums">
                             {formatGBP(vip.revenue_at_risk)}
                           </td>
-                          <td className="px-4 py-3.5 text-right text-[#9BA3B4] tabular-nums">
+                          <td className="px-4 py-3.5 text-right text-[#4B5563] tabular-nums">
                             {formatDays(vip.recency)}
                           </td>
-                          <td className="px-4 py-3.5 text-right text-[#9BA3B4] tabular-nums">
+                          <td className="px-4 py-3.5 text-right text-[#4B5563] tabular-nums">
                             {formatNumber(vip.frequency)}
                           </td>
-                          <td className="px-4 py-3.5 text-xs text-[#9BA3B4]">
+                          <td className="px-4 py-3.5 text-xs text-[#4B5563]">
                             {vip.recommended_action}
                           </td>
                           <td className="px-6 py-3.5 text-right">
                             <Link
                               href={`/customers/${encodeURIComponent(vip.customer_id)}`}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#282C3A] bg-[#161922] px-3 py-1 text-xs font-medium text-[#E6E8EE] transition-colors hover:bg-[#F5F7FA] hover:text-[#090A0D]"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-1 text-xs font-medium text-[#111827] transition-colors hover:bg-[#111827] hover:text-white"
                             >
                               Inspect 360°
                             </Link>
