@@ -15,7 +15,6 @@ import {
 } from "recharts";
 import type { ScatterPoint } from "@/lib/api";
 import { formatGBP, formatGBPCompact } from "@/lib/formatters";
-import { SEGMENT_META, SegmentBadge } from "@/components/SegmentBadge";
 
 interface RiskValueScatterProps {
   data: ScatterPoint[];
@@ -33,6 +32,66 @@ const SEGMENTS = [
   "Stable / Growing",
 ] as const;
 
+const SCATTER_SEGMENTS: Record<
+  string,
+  { color: string; badgeClass: string; dotClass: string }
+> = {
+  "VIPs at Risk": {
+    color: "#EF4444",
+    badgeClass: "bg-[#FEF2F2] text-[#DC2626]",
+    dotClass: "bg-[#EF4444]",
+  },
+  Champions: {
+    color: "#10B981",
+    badgeClass: "bg-[#ECFDF5] text-[#047857]",
+    dotClass: "bg-[#10B981]",
+  },
+  "Low-Value at Risk": {
+    color: "#F59E0B",
+    badgeClass: "bg-[#FFFBEB] text-[#B45309]",
+    dotClass: "bg-[#F59E0B]",
+  },
+  "Stable / Growing": {
+    color: "#3B82F6",
+    badgeClass: "bg-[#EFF6FF] text-[#1D4ED8]",
+    dotClass: "bg-[#3B82F6]",
+  },
+};
+
+function ClvThresholdLabel({
+  viewBox,
+  value,
+}: {
+  viewBox?: { x?: number; y?: number };
+  value: string;
+}) {
+  if (
+    !viewBox ||
+    typeof viewBox.x !== "number" ||
+    typeof viewBox.y !== "number"
+  ) {
+    return null;
+  }
+  const x = viewBox.x + 8;
+  const y = Math.max(14, viewBox.y - 8);
+  return (
+    <text
+      x={x}
+      y={y}
+      fill="#141414"
+      fontSize={11}
+      fontWeight={600}
+      textAnchor="start"
+      paintOrder="stroke"
+      stroke="#FFFFFF"
+      strokeWidth={3}
+      strokeLinejoin="round"
+    >
+      {value}
+    </text>
+  );
+}
+
 function ScatterTooltip({
   active,
   payload,
@@ -48,13 +107,21 @@ function ScatterTooltip({
     return null;
   }
 
+  const segMeta =
+    SCATTER_SEGMENTS[pt.segment] ?? SCATTER_SEGMENTS["Stable / Growing"];
+
   return (
-    <div className="rounded-2xl border border-[#262626] bg-[#141414] p-3.5 text-xs text-white shadow-xl">
+    <div className="rounded-xl border border-[#262626] bg-[#141414] p-3.5 text-xs text-white shadow-lg">
       <div className="flex items-center justify-between gap-3">
-        <span className="font-semibold text-white">
+        <span className="font-semibold text-white tabular-nums">
           Customer #{pt.customer_id}
         </span>
-        <SegmentBadge segment={pt.segment} />
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${segMeta.badgeClass}`}
+        >
+          <span className={`h-1.5 w-1.5 rounded-full ${segMeta.dotClass}`} />
+          {pt.segment}
+        </span>
       </div>
       <div className="mt-2.5 space-y-1 text-[#A1A1AA] tabular-nums">
         <div className="flex justify-between gap-4">
@@ -70,7 +137,7 @@ function ScatterTooltip({
           </span>
         </div>
       </div>
-      <div className="mt-2 border-t border-[#262626] pt-1.5 text-[11px] font-medium text-[#4ADE80]">
+      <div className="mt-2 border-t border-[#262626] pt-1.5 text-[11px] font-medium text-[#10B981]">
         Click dot to open Customer 360°
       </div>
     </div>
@@ -132,13 +199,13 @@ export const RiskValueScatter = React.memo(function RiskValueScatter({
     : Math.max(clvThreshold * 1.4, Math.ceil(maxClv * 1.08));
 
   return (
-    <div className="rounded-[24px] border border-[#ECEAE4] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+    <div className="rounded-2xl border border-[#E5E3DC] bg-white p-6 shadow-none">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-lg font-bold tracking-tight text-[#141414]">
+          <h2 className="text-base font-semibold tracking-tight text-[#141414]">
             Risk vs. Value Action Matrix
           </h2>
-          <p className="mt-1 text-xs text-[#787774]">
+          <p className="mt-1 text-xs text-[#787774] tabular-nums">
             Stratified sample of {data.length} customers plotted by Churn
             Probability (50% cutoff) and Predicted 90d CLV (
             {formatGBP(clvThreshold)} cutoff).
@@ -148,16 +215,16 @@ export const RiskValueScatter = React.memo(function RiskValueScatter({
         {needsZoomDefault && (
           <div className="flex flex-wrap items-center gap-2">
             {useZoom && hiddenOutliers > 0 && (
-              <span className="rounded-full bg-[#F4F3EF] px-3 py-1 text-[11px] font-medium text-[#787774]">
+              <span className="rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-2.5 py-1 text-[11px] font-medium text-[#787774] tabular-nums">
                 {hiddenOutliers} outlier{hiddenOutliers === 1 ? "" : "s"} &gt;{" "}
                 {formatGBPCompact(p99Clv)} hidden
               </span>
             )}
-            <div className="inline-flex rounded-full border border-[#E5E3DC] bg-[#F4F3EF] p-1 text-xs">
+            <div className="inline-flex rounded-lg border border-[#E5E3DC] bg-[#F4F3EF] p-0.5 text-xs">
               <button
                 type="button"
                 onClick={() => setFullScale(false)}
-                className={`rounded-full px-3.5 py-1 font-medium transition-colors ${
+                className={`rounded-md px-3 py-1 font-medium transition-colors ${
                   !fullScale
                     ? "bg-[#141414] text-white"
                     : "text-[#787774] hover:text-[#141414]"
@@ -168,7 +235,7 @@ export const RiskValueScatter = React.memo(function RiskValueScatter({
               <button
                 type="button"
                 onClick={() => setFullScale(true)}
-                className={`rounded-full px-3.5 py-1 font-medium transition-colors ${
+                className={`rounded-md px-3 py-1 font-medium transition-colors ${
                   fullScale
                     ? "bg-[#141414] text-white"
                     : "text-[#787774] hover:text-[#141414]"
@@ -187,7 +254,7 @@ export const RiskValueScatter = React.memo(function RiskValueScatter({
           <div key={seg} className="flex items-center gap-1.5">
             <span
               className="h-2.5 w-2.5 rounded-full"
-              style={{ backgroundColor: SEGMENT_META[seg].color }}
+              style={{ backgroundColor: SCATTER_SEGMENTS[seg].color }}
             />
             <span className="font-medium text-[#141414]">{seg}</span>
           </div>
@@ -196,12 +263,12 @@ export const RiskValueScatter = React.memo(function RiskValueScatter({
 
       <div className="mt-4 h-80 w-full">
         {data.length === 0 ? (
-          <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-[#D6D3C9] bg-[#FAF9F6] text-sm text-[#787774]">
+          <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-[#D6D3C9] bg-[#FAF9F6] text-sm text-[#787774]">
             No customer prediction points available.
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%" debounce={220}>
-            <ScatterChart margin={{ top: 16, right: 20, bottom: 20, left: 10 }}>
+            <ScatterChart margin={{ top: 20, right: 24, bottom: 24, left: 10 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#F0EFEA" />
               <XAxis
                 type="number"
@@ -250,19 +317,19 @@ export const RiskValueScatter = React.memo(function RiskValueScatter({
                 y={clvThreshold}
                 stroke="#141414"
                 strokeDasharray="5 4"
-                label={{
-                  value: `CLV ${formatGBP(clvThreshold)}`,
-                  position: "insideTopRight",
-                  fill: "#141414",
-                  fontSize: 11,
-                }}
+                label={(props: { viewBox?: { x?: number; y?: number } }) => (
+                  <ClvThresholdLabel
+                    viewBox={props.viewBox}
+                    value={`CLV ${formatGBP(clvThreshold)}`}
+                  />
+                )}
               />
               {SEGMENTS.map((seg) => (
                 <Scatter
                   key={seg}
                   name={seg}
                   data={seriesBySegment[seg]}
-                  fill={SEGMENT_META[seg].color}
+                  fill={SCATTER_SEGMENTS[seg].color}
                   fillOpacity={0.82}
                   isAnimationActive={false}
                   className="cursor-pointer"
