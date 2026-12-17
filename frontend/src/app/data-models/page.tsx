@@ -14,7 +14,8 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
+  Cell,
+  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -31,6 +32,24 @@ import {
   type UploadJobResponse,
 } from "@/lib/api";
 import { formatDateTime, formatGBP, formatNumber } from "@/lib/formatters";
+
+type ChurnMetricKey =
+  | "Test ROC-AUC"
+  | "F1-Score"
+  | "Precision"
+  | "Recall"
+  | "Accuracy";
+
+const CHURN_METRIC_OPTIONS: ReadonlyArray<{
+  key: ChurnMetricKey;
+  label: string;
+}> = [
+  { key: "Test ROC-AUC", label: "ROC-AUC" },
+  { key: "F1-Score", label: "F1-Score" },
+  { key: "Precision", label: "Precision" },
+  { key: "Recall", label: "Recall" },
+  { key: "Accuracy", label: "Accuracy" },
+];
 
 function JobStatusBadge({ status }: { status: string }) {
   const styles: Record<string, { pill: string; dot: string }> = {
@@ -86,6 +105,11 @@ export default function DataModelsPage() {
   );
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [selectedMetric, setSelectedMetric] =
+    useState<ChurnMetricKey>("Test ROC-AUC");
+  const [chartOrientation, setChartOrientation] = useState<
+    "horizontal" | "vertical"
+  >("horizontal");
 
   const loadAll = useCallback(
     async (signal?: AbortSignal, options?: { silent?: boolean }) => {
@@ -181,14 +205,26 @@ export default function DataModelsPage() {
     if (!metrics) {
       return [];
     }
-    return metrics.churn_comparison.map((row) => ({
-      Model: row.Model,
-      "Test ROC-AUC": Number((row["Test ROC-AUC"] * 100).toFixed(2)),
-      Accuracy: Number((row.Accuracy * 100).toFixed(2)),
-      Precision: Number((row.Precision * 100).toFixed(2)),
-      Recall: Number((row.Recall * 100).toFixed(2)),
-      "F1-Score": Number((row["F1-Score"] * 100).toFixed(2)),
-    }));
+    return metrics.churn_comparison.map((row) => {
+      const isProduction = row.Model === metrics.best_churn_model;
+      const isBaseline = row.Model.toLowerCase().includes("baseline");
+      const barColor = isProduction
+        ? "#141414"
+        : isBaseline
+        ? "#D6D3C9"
+        : "#9CA3AF";
+      return {
+        Model: row.Model,
+        isProduction,
+        isBaseline,
+        barColor,
+        "Test ROC-AUC": Number((row["Test ROC-AUC"] * 100).toFixed(2)),
+        Accuracy: Number((row.Accuracy * 100).toFixed(2)),
+        Precision: Number((row.Precision * 100).toFixed(2)),
+        Recall: Number((row.Recall * 100).toFixed(2)),
+        "F1-Score": Number((row["F1-Score"] * 100).toFixed(2)),
+      };
+    });
   }, [metrics]);
 
   return (
@@ -421,91 +457,223 @@ export default function DataModelsPage() {
       {metrics && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* Grouped BarChart */}
-            <div className="rounded-[24px] border border-[#ECEAE4] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] lg:col-span-8">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-lg font-bold tracking-tight text-[#141414]">
-                    Churn Classification Model Comparison
-                  </h2>
-                  <p className="mt-0.5 text-xs text-[#787774]">
-                    Held-out evaluation metrics (%) from{" "}
-                    <code className="font-mono text-[11px]">metrics.json</code>
-                  </p>
+            {/* Metric Switcher Churn Comparison Card */}
+            <div className="flex flex-col justify-between rounded-[24px] border border-[#ECEAE4] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] lg:col-span-8">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-lg font-bold tracking-tight text-[#141414]">
+                      Churn Classification Model Comparison
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#787774]">
+                      Held-out evaluation metrics (%) from{" "}
+                      <code className="font-mono text-[11px]">metrics.json</code>
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-[#141414] px-3.5 py-1 text-xs font-semibold text-white">
+                    Production: {metrics.best_churn_model}
+                  </span>
                 </div>
-                <span className="rounded-full bg-[#141414] px-3.5 py-1 text-xs font-semibold text-white">
-                  Production: {metrics.best_churn_model}
-                </span>
+
+                {/* Metric Switcher + Orientation Toggle */}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                  <div
+                    role="tablist"
+                    aria-label="Select churn evaluation metric"
+                    className="flex flex-wrap items-center gap-1 rounded-xl bg-[#F4F3EF] p-1"
+                  >
+                    {CHURN_METRIC_OPTIONS.map((opt) => {
+                      const active = selectedMetric === opt.key;
+                      return (
+                        <button
+                          key={opt.key}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setSelectedMetric(opt.key)}
+                          className={`rounded-lg px-2.5 py-1 text-xs transition-colors ${
+                            active
+                              ? "bg-white font-semibold text-[#141414] shadow-sm"
+                              : "font-medium text-[#787774] hover:text-[#141414]"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div
+                    role="group"
+                    aria-label="Chart orientation"
+                    className="flex items-center gap-1 rounded-xl bg-[#F4F3EF] p-1"
+                  >
+                    {(["horizontal", "vertical"] as const).map((mode) => {
+                      const active = chartOrientation === mode;
+                      return (
+                        <button
+                          key={mode}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setChartOrientation(mode)}
+                          className={`rounded-lg px-2.5 py-1 text-xs capitalize transition-colors ${
+                            active
+                              ? "bg-white font-semibold text-[#141414] shadow-sm"
+                              : "font-medium text-[#787774] hover:text-[#141414]"
+                          }`}
+                        >
+                          {mode}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {chartOrientation === "horizontal" ? (
+                  <div className="mt-5 space-y-3">
+                    {chartData.map((row) => {
+                      const value = row[selectedMetric];
+                      return (
+                        <div
+                          key={row.Model}
+                          className="grid grid-cols-12 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[#FAF9F6]"
+                        >
+                          <div className="col-span-5 flex min-w-0 items-center gap-2 sm:col-span-4">
+                            <span
+                              className={`truncate text-sm ${
+                                row.isBaseline
+                                  ? "font-medium text-[#787774]"
+                                  : "font-semibold text-[#141414]"
+                              }`}
+                            >
+                              {row.Model}
+                            </span>
+                            {row.isProduction && (
+                              <span className="shrink-0 rounded-full bg-[#ECFDF3] px-2 py-0.5 text-[11px] font-semibold text-[#15803D]">
+                                Prod
+                              </span>
+                            )}
+                            {row.isBaseline && (
+                              <span className="shrink-0 rounded-full bg-[#F4F3EF] px-2 py-0.5 text-[11px] font-medium text-[#787774]">
+                                Baseline
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="col-span-5 sm:col-span-6">
+                            <div className="h-3.5 w-full overflow-hidden rounded-full bg-[#F4F3EF]">
+                              <div
+                                className="h-full rounded-full transition-all duration-300"
+                                style={{
+                                  width: `${Math.max(0, Math.min(100, value))}%`,
+                                  backgroundColor: row.barColor,
+                                }}
+                              />
+                            </div>
+                          </div>
+
+                          <div
+                            className={`col-span-2 text-right text-sm font-semibold tabular-nums ${
+                              row.isProduction
+                                ? "text-[#141414]"
+                                : "text-[#575652]"
+                            }`}
+                          >
+                            {value.toFixed(2)}%
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="mt-4 h-60 w-full">
+                    <ResponsiveContainer
+                      width="100%"
+                      height="100%"
+                      debounce={220}
+                    >
+                      <BarChart
+                        data={chartData}
+                        margin={{ top: 22, right: 16, bottom: 4, left: 0 }}
+                      >
+                        <CartesianGrid
+                          vertical={false}
+                          strokeDasharray="3 3"
+                          stroke="#F0EFEA"
+                        />
+                        <XAxis
+                          dataKey="Model"
+                          tick={{ fontSize: 12, fill: "#575652" }}
+                          axisLine={{ stroke: "#ECEAE4" }}
+                          tickLine={false}
+                        />
+                        <YAxis
+                          domain={[0, 100]}
+                          unit="%"
+                          tick={{ fontSize: 12, fill: "#8C8B85" }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <Tooltip
+                          cursor={{ fill: "#FAF9F6" }}
+                          contentStyle={{
+                            backgroundColor: "#141414",
+                            borderColor: "#262626",
+                            borderRadius: "16px",
+                            color: "#FFFFFF",
+                            fontSize: "12px",
+                          }}
+                          itemStyle={{ color: "#FFFFFF" }}
+                          labelStyle={{ color: "#A1A1AA", fontWeight: 600 }}
+                          formatter={(value: unknown) =>
+                            `${Number(value).toFixed(2)}%`
+                          }
+                        />
+                        <Bar
+                          dataKey={selectedMetric}
+                          radius={[8, 8, 0, 0]}
+                          maxBarSize={56}
+                          isAnimationActive={false}
+                        >
+                          {chartData.map((entry) => (
+                            <Cell key={entry.Model} fill={entry.barColor} />
+                          ))}
+                          <LabelList
+                            dataKey={selectedMetric}
+                            position="top"
+                            formatter={(value: unknown) =>
+                              `${Number(value).toFixed(1)}%`
+                            }
+                            style={{
+                              fill: "#141414",
+                              fontSize: 12,
+                              fontWeight: 600,
+                            }}
+                          />
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
               </div>
 
-              <div className="mt-5 h-72 w-full">
-                <ResponsiveContainer width="100%" height="100%" debounce={220}>
-                  <BarChart
-                    data={chartData}
-                    margin={{ top: 10, right: 16, bottom: 8, left: 0 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#F0EFEA" />
-                    <XAxis
-                      dataKey="Model"
-                      tick={{ fontSize: 11, fill: "#8C8B85" }}
-                      axisLine={{ stroke: "#ECEAE4" }}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      domain={[0, 100]}
-                      unit="%"
-                      tick={{ fontSize: 11, fill: "#8C8B85" }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <Tooltip
-                      cursor={{ fill: "#FAF9F6" }}
-                      contentStyle={{
-                        backgroundColor: "#141414",
-                        borderColor: "#262626",
-                        borderRadius: "16px",
-                        color: "#FFFFFF",
-                        fontSize: "12px",
-                      }}
-                      itemStyle={{ color: "#FFFFFF" }}
-                      labelStyle={{ color: "#A1A1AA", fontWeight: 600 }}
-                      formatter={(value: unknown) =>
-                        `${Number(value).toFixed(2)}%`
-                      }
-                    />
-                    <Legend wrapperStyle={{ fontSize: "12px", color: "#787774" }} />
-                    <Bar
-                      dataKey="Test ROC-AUC"
-                      fill="#141414"
-                      radius={[6, 6, 0, 0]}
-                      isAnimationActive={false}
-                    />
-                    <Bar
-                      dataKey="Accuracy"
-                      fill="#3B82F6"
-                      radius={[6, 6, 0, 0]}
-                      isAnimationActive={false}
-                    />
-                    <Bar
-                      dataKey="Precision"
-                      fill="#22C55E"
-                      radius={[6, 6, 0, 0]}
-                      isAnimationActive={false}
-                    />
-                    <Bar
-                      dataKey="Recall"
-                      fill="#F59E0B"
-                      radius={[6, 6, 0, 0]}
-                      isAnimationActive={false}
-                    />
-                    <Bar
-                      dataKey="F1-Score"
-                      fill="#8B5CF6"
-                      radius={[6, 6, 0, 0]}
-                      isAnimationActive={false}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
+              {/* Legend Footer */}
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#F2F1EC] pt-3.5 text-xs text-[#787774]">
+                <div className="flex flex-wrap items-center gap-4">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-[#141414]" />
+                    Production
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-[#9CA3AF]" />
+                    Candidate
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-[#D6D3C9]" />
+                    Baseline
+                  </span>
+                </div>
+                <span className="tabular-nums">{selectedMetric} (0–100%)</span>
               </div>
             </div>
 
