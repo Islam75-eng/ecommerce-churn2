@@ -288,7 +288,7 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
     }
     throw new ApiError(
       0,
-      "Unable to reach the RetentionIQ API. If the backend server is waking up, wait a few seconds and retry."
+      "Unable to reach the RevIQ API. If the backend server is waking up, wait a few seconds and retry."
     );
   }
 

@@ -4,13 +4,13 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Activity,
   DatabaseZap,
   LayoutDashboard,
   Menu,
   Users,
   X,
 } from "lucide-react";
+import { BrandLogo } from "./BrandLogo";
 
 const NAV_ITEMS = [
   {
@@ -37,20 +37,19 @@ function BrandHeader({ collapsed = false }: { collapsed?: boolean }) {
   return (
     <Link
       href="/"
+      title={collapsed ? "RevIQ — Revenue & Churn AI" : undefined}
       className={`flex items-center py-1 ${
         collapsed ? "justify-center px-0" : "gap-3 px-1"
       }`}
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#000000] shadow-sm">
-        <Activity className="h-5 w-5" aria-hidden="true" />
-      </div>
+      <BrandLogo />
       {!collapsed && (
         <div className="min-w-0">
           <div className="truncate text-base font-bold tracking-tight text-white">
-            RetentionIQ
+            RevIQ
           </div>
           <div className="truncate text-[11px] font-medium text-[#8E8E93]">
-            Churn &amp; CLV Intelligence
+            Revenue &amp; Churn AI
           </div>
         </div>
       )}

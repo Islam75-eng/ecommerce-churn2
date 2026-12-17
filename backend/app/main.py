@@ -46,9 +46,9 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="RetentionIQ — E-Commerce Churn & CLV API",
+    title="RevIQ — Revenue & Churn AI API",
     version="1.0.0",
-    description="Customer Retention & Revenue Intelligence Platform API",
+    description="Revenue, Churn Prediction & CLV Intelligence Platform API",
     lifespan=lifespan,
 )
 

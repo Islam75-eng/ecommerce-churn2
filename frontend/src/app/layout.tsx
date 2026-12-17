@@ -11,7 +11,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "RetentionIQ — Customer Retention & Revenue Intelligence",
+  title: "RevIQ — Revenue & Churn AI",
   description:
     "E-commerce 90-day churn prediction, CLV forecasting, SHAP explainability, and What-If retention simulation.",
 };
