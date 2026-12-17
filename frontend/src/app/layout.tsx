@@ -11,7 +11,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "RevIQ — Revenue & Churn AI",
+  title: "RetentionIQ — Revenue & Churn AI",
   description:
     "E-commerce 90-day churn prediction, CLV forecasting, SHAP explainability, and What-If retention simulation.",
 };
@@ -24,9 +24,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${plusJakartaSans.className}`}
+      className={`dark ${plusJakartaSans.variable} ${plusJakartaSans.className}`}
     >
-      <body className="bg-[#FFFFFF] text-[#141414] antialiased">
+      <body className="bg-[#090A0D] text-[#F5F7FA] antialiased">
         <SidebarShell>{children}</SidebarShell>
       </body>
     </html>

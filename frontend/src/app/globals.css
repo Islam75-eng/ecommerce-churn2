@@ -4,11 +4,36 @@
 
 @layer base {
   html {
+    color-scheme: dark;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   body {
-    @apply bg-[#FFFFFF] text-[#141414] antialiased;
+    @apply bg-[#090A0D] text-[#F5F7FA] antialiased selection:bg-white/15 selection:text-white;
+  }
+
+  * {
+    scrollbar-color: #262A36 #090A0D;
+    scrollbar-width: thin;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: #090A0D;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: #262A36;
+    border-radius: 9999px;
+    border: 2px solid #090A0D;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: #343949;
   }
 }
 

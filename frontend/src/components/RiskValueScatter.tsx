@@ -15,6 +15,7 @@ import {
 } from "recharts";
 import type { ScatterPoint } from "@/lib/api";
 import { formatGBP, formatGBPCompact } from "@/lib/formatters";
+import { SEGMENT_META } from "@/components/SegmentBadge";
 
 interface RiskValueScatterProps {
   data: ScatterPoint[];
@@ -26,37 +27,11 @@ interface PlottedPoint extends ScatterPoint {
 }
 
 const SEGMENTS = [
-  "VIPs at Risk",
   "Champions",
-  "Low-Value at Risk",
   "Stable / Growing",
+  "Low-Value at Risk",
+  "VIPs at Risk",
 ] as const;
-
-const SCATTER_SEGMENTS: Record<
-  string,
-  { color: string; badgeClass: string; dotClass: string }
-> = {
-  "VIPs at Risk": {
-    color: "#EF4444",
-    badgeClass: "bg-[#FEF2F2] text-[#DC2626]",
-    dotClass: "bg-[#EF4444]",
-  },
-  Champions: {
-    color: "#10B981",
-    badgeClass: "bg-[#ECFDF5] text-[#047857]",
-    dotClass: "bg-[#10B981]",
-  },
-  "Low-Value at Risk": {
-    color: "#F59E0B",
-    badgeClass: "bg-[#FFFBEB] text-[#B45309]",
-    dotClass: "bg-[#F59E0B]",
-  },
-  "Stable / Growing": {
-    color: "#3B82F6",
-    badgeClass: "bg-[#EFF6FF] text-[#1D4ED8]",
-    dotClass: "bg-[#3B82F6]",
-  },
-};
 
 function ClvThresholdLabel({
   viewBox,
@@ -78,13 +53,13 @@ function ClvThresholdLabel({
     <text
       x={x}
       y={y}
-      fill="#141414"
+      fill="#CBD5E1"
       fontSize={11}
       fontWeight={600}
       textAnchor="start"
       paintOrder="stroke"
-      stroke="#FFFFFF"
-      strokeWidth={3}
+      stroke="#12141A"
+      strokeWidth={4}
       strokeLinejoin="round"
     >
       {value}
@@ -108,12 +83,12 @@ function ScatterTooltip({
   }
 
   const segMeta =
-    SCATTER_SEGMENTS[pt.segment] ?? SCATTER_SEGMENTS["Stable / Growing"];
+    SEGMENT_META[pt.segment] ?? SEGMENT_META["Stable / Growing"];
 
   return (
-    <div className="rounded-xl border border-[#262626] bg-[#141414] p-3.5 text-xs text-white shadow-lg">
+    <div className="rounded-xl border border-[#2A2E3D] bg-[#0E1015]/95 p-3.5 text-xs text-[#F5F7FA] shadow-2xl backdrop-blur-md">
       <div className="flex items-center justify-between gap-3">
-        <span className="font-semibold text-white tabular-nums">
+        <span className="font-semibold text-[#F5F7FA] tabular-nums">
           Customer #{pt.customer_id}
         </span>
         <span
@@ -123,21 +98,21 @@ function ScatterTooltip({
           {pt.segment}
         </span>
       </div>
-      <div className="mt-2.5 space-y-1 text-[#A1A1AA] tabular-nums">
+      <div className="mt-2.5 space-y-1 text-[#9BA3B4] tabular-nums">
         <div className="flex justify-between gap-4">
-          <span>Churn Probability:</span>
-          <span className="font-semibold text-white">
+          <span>Churn Probability</span>
+          <span className="font-semibold text-[#F5F7FA]">
             {pt.churnPct.toFixed(1)}%
           </span>
         </div>
         <div className="flex justify-between gap-4">
-          <span>Predicted 90d CLV:</span>
-          <span className="font-semibold text-white">
+          <span>Predicted 90d CLV</span>
+          <span className="font-semibold text-[#F5F7FA]">
             {formatGBP(pt.predicted_clv)}
           </span>
         </div>
       </div>
-      <div className="mt-2 border-t border-[#262626] pt-1.5 text-[11px] font-medium text-[#10B981]">
+      <div className="mt-2 border-t border-[#1E212B] pt-1.5 text-[11px] font-medium text-[#10B981]">
         Click dot to open Customer 360°
       </div>
     </div>
@@ -157,7 +132,10 @@ export const RiskValueScatter = React.memo(function RiskValueScatter({
     const sorted = [...data].map((d) => d.predicted_clv).sort((a, b) => a - b);
     const maxVal = sorted[sorted.length - 1] ?? 1000;
     const p99Idx = Math.min(sorted.length - 1, Math.floor(sorted.length * 0.985));
-    const p99Val = Math.max(clvThreshold * 2.5, sorted[p99Idx] ?? clvThreshold * 2.5);
+    const p99Val = Math.max(
+      clvThreshold * 2.5,
+      sorted[p99Idx] ?? clvThreshold * 2.5
+    );
     return {
       maxClv: maxVal,
       p99Clv: p99Val,
@@ -173,10 +151,10 @@ export const RiskValueScatter = React.memo(function RiskValueScatter({
     let outliers = 0;
 
     const grouped: Record<string, PlottedPoint[]> = {
-      "VIPs at Risk": [],
       Champions: [],
-      "Low-Value at Risk": [],
       "Stable / Growing": [],
+      "Low-Value at Risk": [],
+      "VIPs at Risk": [],
     };
 
     for (const pt of data) {
@@ -199,153 +177,185 @@ export const RiskValueScatter = React.memo(function RiskValueScatter({
     : Math.max(clvThreshold * 1.4, Math.ceil(maxClv * 1.08));
 
   return (
-    <div className="rounded-2xl border border-[#E5E3DC] bg-white p-6 shadow-none">
+    <div className="rounded-2xl border border-[#222530] bg-[#12141A] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-base font-semibold tracking-tight text-[#141414]">
+          <h2 className="text-base font-semibold tracking-tight text-[#F5F7FA]">
             Risk vs. Value Action Matrix
           </h2>
-          <p className="mt-1 text-xs text-[#787774] tabular-nums">
+          <p className="mt-1 text-xs text-[#687082] tabular-nums">
             Stratified sample of {data.length} customers plotted by Churn
             Probability (50% cutoff) and Predicted 90d CLV (
             {formatGBP(clvThreshold)} cutoff).
           </p>
         </div>
 
-        {needsZoomDefault && (
-          <div className="flex flex-wrap items-center gap-2">
-            {useZoom && hiddenOutliers > 0 && (
-              <span className="rounded-md border border-[#E5E3DC] bg-[#FAF9F6] px-2.5 py-1 text-[11px] font-medium text-[#787774] tabular-nums">
-                {hiddenOutliers} outlier{hiddenOutliers === 1 ? "" : "s"} &gt;{" "}
-                {formatGBPCompact(p99Clv)} hidden
-              </span>
-            )}
-            <div className="inline-flex rounded-lg border border-[#E5E3DC] bg-[#F4F3EF] p-0.5 text-xs">
-              <button
-                type="button"
-                onClick={() => setFullScale(false)}
-                className={`rounded-md px-3 py-1 font-medium transition-colors ${
-                  !fullScale
-                    ? "bg-[#141414] text-white"
-                    : "text-[#787774] hover:text-[#141414]"
-                }`}
-              >
-                Zoom (≤P99)
-              </button>
-              <button
-                type="button"
-                onClick={() => setFullScale(true)}
-                className={`rounded-md px-3 py-1 font-medium transition-colors ${
-                  fullScale
-                    ? "bg-[#141414] text-white"
-                    : "text-[#787774] hover:text-[#141414]"
-                }`}
-              >
-                Full Scale
-              </button>
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          {needsZoomDefault && (
+            <div className="flex flex-wrap items-center gap-2">
+              {useZoom && hiddenOutliers > 0 && (
+                <span className="rounded-md border border-[#222530] bg-[#0D0F14] px-2.5 py-1 text-[11px] font-medium text-[#9BA3B4] tabular-nums">
+                  {hiddenOutliers} outlier{hiddenOutliers === 1 ? "" : "s"} &gt;{" "}
+                  {formatGBPCompact(p99Clv)} hidden
+                </span>
+              )}
+              <div className="inline-flex rounded-lg border border-[#222530] bg-[#0D0F14] p-0.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setFullScale(false)}
+                  className={`rounded-md px-3 py-1 font-medium transition-colors ${
+                    !fullScale
+                      ? "bg-[#222634] text-[#F5F7FA]"
+                      : "text-[#687082] hover:text-[#E6E8EE]"
+                  }`}
+                >
+                  Zoom (≤P99)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFullScale(true)}
+                  className={`rounded-md px-3 py-1 font-medium transition-colors ${
+                    fullScale
+                      ? "bg-[#222634] text-[#F5F7FA]"
+                      : "text-[#687082] hover:text-[#E6E8EE]"
+                  }`}
+                >
+                  Full Scale
+                </button>
+              </div>
             </div>
+          )}
+
+          {/* Refined Obsidian Pill Legend */}
+          <div className="flex flex-wrap items-center gap-2">
+            {SEGMENTS.map((seg) => {
+              const meta = SEGMENT_META[seg];
+              return (
+                <div
+                  key={seg}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#222530] bg-[#0D0F14] px-2.5 py-1 text-xs text-[#CBD5E1]"
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${meta.dotClass}`}
+                  />
+                  <span>{seg}</span>
+                </div>
+              );
+            })}
           </div>
-        )}
+        </div>
       </div>
 
-      {/* Legend */}
-      <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[#787774]">
-        {SEGMENTS.map((seg) => (
-          <div key={seg} className="flex items-center gap-1.5">
-            <span
-              className="h-2.5 w-2.5 rounded-full"
-              style={{ backgroundColor: SCATTER_SEGMENTS[seg].color }}
-            />
-            <span className="font-medium text-[#141414]">{seg}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-4 h-80 w-full">
+      <div className="relative mt-5 h-[340px] w-full">
         {data.length === 0 ? (
-          <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-[#D6D3C9] bg-[#FAF9F6] text-sm text-[#787774]">
+          <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-[#282C3A] bg-[#0D0F14] text-sm text-[#687082]">
             No customer prediction points available.
           </div>
         ) : (
-          <ResponsiveContainer width="100%" height="100%" debounce={220}>
-            <ScatterChart margin={{ top: 20, right: 24, bottom: 24, left: 10 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#F0EFEA" />
-              <XAxis
-                type="number"
-                dataKey="churnPct"
-                name="Churn Probability"
-                domain={[0, 100]}
-                unit="%"
-                tick={{ fontSize: 11, fill: "#8C8B85" }}
-                axisLine={{ stroke: "#ECEAE4" }}
-                tickLine={false}
-                label={{
-                  value: "90-Day Churn Probability (%)",
-                  position: "insideBottom",
-                  offset: -10,
-                  style: { fontSize: 11, fill: "#8C8B85" },
-                }}
-              />
-              <YAxis
-                type="number"
-                dataKey="predicted_clv"
-                name="Predicted CLV"
-                domain={[0, yDomainMax]}
-                tickFormatter={(val: number) => formatGBPCompact(val)}
-                tick={{ fontSize: 11, fill: "#8C8B85" }}
-                axisLine={{ stroke: "#ECEAE4" }}
-                tickLine={false}
-                width={64}
-              />
-              <ZAxis range={[42, 42]} />
-              <Tooltip
-                cursor={{ strokeDasharray: "3 3", stroke: "#D6D3C9" }}
-                content={<ScatterTooltip />}
-              />
-              <ReferenceLine
-                x={50}
-                stroke="#787774"
-                strokeDasharray="5 4"
-                label={{
-                  value: "50% Risk",
-                  position: "top",
-                  fill: "#787774",
-                  fontSize: 11,
-                }}
-              />
-              <ReferenceLine
-                y={clvThreshold}
-                stroke="#141414"
-                strokeDasharray="5 4"
-                label={(props: { viewBox?: { x?: number; y?: number } }) => (
-                  <ClvThresholdLabel
-                    viewBox={props.viewBox}
-                    value={`CLV ${formatGBP(clvThreshold)}`}
-                  />
-                )}
-              />
-              {SEGMENTS.map((seg) => (
-                <Scatter
-                  key={seg}
-                  name={seg}
-                  data={seriesBySegment[seg]}
-                  fill={SCATTER_SEGMENTS[seg].color}
-                  fillOpacity={0.82}
-                  isAnimationActive={false}
-                  className="cursor-pointer"
-                  onClick={(point: unknown) => {
-                    const p = point as { payload?: PlottedPoint } | PlottedPoint;
-                    const cid =
-                      (p as { payload?: PlottedPoint })?.payload?.customer_id ??
-                      (p as PlottedPoint)?.customer_id;
-                    if (cid) {
-                      router.push(`/customers/${encodeURIComponent(cid)}`);
-                    }
+          <>
+            {/* Subtle corner quadrant annotations */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-[78px] bottom-[56px] top-[26px] z-10 hidden sm:block"
+            >
+              <span className="absolute left-2 top-1 text-[11px] font-medium text-[#687082]/75">
+                High Value, Low Risk (Champions)
+              </span>
+              <span className="absolute right-2 top-1 text-right text-[11px] font-medium text-[#687082]/75">
+                High Value, High Risk (VIPs at Risk)
+              </span>
+              <span className="absolute bottom-2 left-2 text-[11px] font-medium text-[#687082]/75">
+                Low Value, Low Risk (Stable)
+              </span>
+              <span className="absolute bottom-2 right-2 text-right text-[11px] font-medium text-[#687082]/75">
+                Low Value, High Risk (At Risk)
+              </span>
+            </div>
+
+            <ResponsiveContainer width="100%" height="100%" debounce={220}>
+              <ScatterChart
+                margin={{ top: 20, right: 24, bottom: 26, left: 10 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E212B" />
+                <XAxis
+                  type="number"
+                  dataKey="churnPct"
+                  name="Churn Probability"
+                  domain={[0, 100]}
+                  unit="%"
+                  tick={{ fontSize: 11, fill: "#687082" }}
+                  axisLine={{ stroke: "#222530" }}
+                  tickLine={false}
+                  label={{
+                    value: "Churn Probability (0% to 100%)",
+                    position: "insideBottom",
+                    offset: -12,
+                    style: { fontSize: 11, fill: "#687082" },
                   }}
                 />
-              ))}
-            </ScatterChart>
-          </ResponsiveContainer>
+                <YAxis
+                  type="number"
+                  dataKey="predicted_clv"
+                  name="Predicted CLV"
+                  domain={[0, yDomainMax]}
+                  tickFormatter={(val: number) => formatGBPCompact(val)}
+                  tick={{ fontSize: 11, fill: "#687082" }}
+                  axisLine={{ stroke: "#222530" }}
+                  tickLine={false}
+                  width={64}
+                />
+                <ZAxis range={[42, 42]} />
+                <Tooltip
+                  cursor={{ strokeDasharray: "3 3", stroke: "#343949" }}
+                  content={<ScatterTooltip />}
+                />
+                <ReferenceLine
+                  x={50}
+                  stroke="#4B5563"
+                  strokeDasharray="4 4"
+                  label={{
+                    value: "50% Risk",
+                    position: "top",
+                    fill: "#9BA3B4",
+                    fontSize: 11,
+                  }}
+                />
+                <ReferenceLine
+                  y={clvThreshold}
+                  stroke="#64748B"
+                  strokeDasharray="4 4"
+                  label={(props: { viewBox?: { x?: number; y?: number } }) => (
+                    <ClvThresholdLabel
+                      viewBox={props.viewBox}
+                      value={`CLV ${formatGBP(clvThreshold)}`}
+                    />
+                  )}
+                />
+                {SEGMENTS.map((seg) => (
+                  <Scatter
+                    key={seg}
+                    name={seg}
+                    data={seriesBySegment[seg]}
+                    fill={SEGMENT_META[seg].color}
+                    fillOpacity={0.85}
+                    isAnimationActive={false}
+                    className="cursor-pointer"
+                    onClick={(point: unknown) => {
+                      const p = point as
+                        | { payload?: PlottedPoint }
+                        | PlottedPoint;
+                      const cid =
+                        (p as { payload?: PlottedPoint })?.payload
+                          ?.customer_id ?? (p as PlottedPoint)?.customer_id;
+                      if (cid) {
+                        router.push(`/customers/${encodeURIComponent(cid)}`);
+                      }
+                    }}
+                  />
+                ))}
+              </ScatterChart>
+            </ResponsiveContainer>
+          </>
         )}
       </div>
     </div>
